@@ -255,6 +255,9 @@ def check(out_dir, scen, bp, gap_rule, bottom_rule, sized=False):
             errs.append(f"the template triggers that fire are {sorted(set(harness.LAST['fired']))}, not {sorted(want_ns['EXPECT_FIRES'])}")
         if 'EXPECT_FLASH' in want_ns and harness.LAST['led'] != want_ns['EXPECT_FLASH']:
             errs.append(f"the LED flashes on {harness.LAST['led']}, not {want_ns['EXPECT_FLASH']}")
+        # the templates use no value that isn't there, as Home Assistant would log it (*Blueprint mechanics*, *No template warnings*)
+        if harness.LAST['undef']:
+            errs.append(f"template warnings in Home Assistant's log: {sorted(set(harness.LAST['undef']))}")
         return errs
     # a case whose rule says nothing is drawn: the automation must stop before it draws (*Medication*, *No press, no redraw*)
     try:

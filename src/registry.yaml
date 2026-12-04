@@ -5,10 +5,10 @@
 # a version is the pattern drawn differently; a page is a pattern filled with real content for one use; its layouts say
 # on which screens it is drawn (one page, one pattern: the same content in another pattern is a page of its own).
 # status: live = drawn by a blueprint today · mock = mocked up, rules in the design system · reserved
-# screens: 14 · 27l · 27p · 35 · 41 · 426 · 75 · 75p · 709
+# screens: 14 · 27l · 27p · 35 · 35p · 41 · 426 · 75 · 75p · 709
 
-screens: ['14', '27l', '27p', '35', '41', '426', '75', '75p', '709']
-screen_names: {'14': '1.4"', '27l': '2.7" L', '27p': '2.7" P', '35': '3.5"', '41': '4.1"', '426': '4.26"', '75': '7.5" L', '75p': '7.5" P', '709': '7.09" (no tier yet)'}
+screens: ['14', '27l', '27p', '35', '35p', '41', '426', '75', '75p', '709']
+screen_names: {'14': '1.4"', '27l': '2.7" L', '27p': '2.7" P', '35': '3.5"', '35p': '3.5" P', '41': '4.1"', '426': '4.26"', '75': '7.5" L', '75p': '7.5" P', '709': '7.09" (no tier yet)'}
 
 # the shared inputs (Blueprint mechanics): a blueprint has those that apply to it; the page tables list only the others
 common_inputs: [displays, automation_trigger, automation_conditions, time_format, weekday_format, header_title,
@@ -106,21 +106,21 @@ patterns:
 # pages: what a blueprint offers (its blueprints are its layouts in pages/<page>.yaml, never listed here). uses = pattern[/version]; layouts per screen: the page's own pattern (default for the
 # rest) or '-' = not offered; the lint fails on another pattern's name
 pages:
-  appliance:      {name: Appliance run, uses: glance/progress, status: live, default: [glance/progress], '14': ['-'], '27p': ['-'], widest: '20:00'}
+  appliance:      {name: Appliance run, uses: glance/progress, status: live, default: [glance/progress], '14': ['-'], '27p': ['-'], '35p': ['-'], widest: '20:00'}
   bin-day:        {name: Bin day, uses: glance/word, status: live, default: [glance/word], widest: 'PLASTIC'}
   calendar:       {name: Calendar, uses: grouped-list, status: live, default: [grouped-list], '14': ['-']}
   claude:         {name: Claude usage, uses: meters, status: live, default: [meters], '14': ['-']}
   co2:            {name: CO2 graph, uses: line-chart/thresholds, status: live, default: [line-chart/thresholds], '14': ['-'], widest: '4000'}
   departures:     {name: Departures, uses: event-list/line-numbers, status: mock, default: [event-list/line-numbers], '14': ['-']}
   doors-windows:  {name: Doors & windows, uses: glance, status: live, default: [glance]}
-  energy-price:   {name: 'Energy price (EnergyZero)', uses: bar-chart/prices, status: live, default: [bar-chart/prices], '14': ['-'], '27p': ['-'], widest: '-10 ct'}
+  energy-price:   {name: 'Energy price (EnergyZero)', uses: bar-chart/prices, status: live, default: [bar-chart/prices], '14': ['-'], '27p': ['-'], '35p': ['-'], widest: '-10 ct'}
   entities:       {name: Entities, uses: key-value-list, status: live, default: [key-value-list], '14': ['-']}
   guest-wifi:     {name: Guest Wi-Fi, uses: code, status: mock, default: [code]}
   history:        {name: History graph, uses: line-chart/thresholds, status: live, default: [line-chart/thresholds], '14': ['-'], widest: '-12.5'}
   levels:         {name: Levels, uses: meters, status: live, default: [meters], '14': ['-'], widest: '1240 ppm'}
-  medication:     {name: Medication, uses: glance, status: live, default: [glance], '14': ['-'], '27p': ['-'], widest: '20:00'}
+  medication:     {name: Medication, uses: glance, status: live, default: [glance], '14': ['-'], '27p': ['-'], '35p': ['-'], widest: '20:00'}
   message:        {name: Message board, uses: note, status: mock, default: [note], '14': ['-']}
-  month:          {name: Month overview, uses: month, status: mock, default: [month], '14': ['-'], '27p': ['-']}
+  month:          {name: Month overview, uses: month, status: mock, default: [month], '14': ['-'], '27p': ['-'], '35p': ['-']}
   appointment:    {name: Next appointment, uses: event-list, status: live, default: [event-list], '14': ['-'], widest: '20:00'}
   now-playing:    {name: Now playing, uses: note/progress, status: mock, default: [note/progress], '14': ['-']}
   plants:         {name: Plant moisture, uses: key-value-list, status: live, default: [key-value-list], '14': ['-']}
@@ -129,7 +129,7 @@ pages:
   room-sign:      {name: Room sign, uses: glance/word, status: live, default: [glance/word], widest: 'DO NOT DISTURB'}
   single-value:   {name: Single value, uses: glance, status: live, default: [glance], widest: '-12.5'}
   energy-flows:   {name: Solar & battery, uses: meters/both-ways, status: mock, default: [meters/both-ways], '14': ['-'], widest: '100%'}
-  sun-moon:       {name: Sun & moon, uses: timeline, status: live, default: [timeline], '14': ['-'], '27p': ['-'], widest: '10:44am'}
+  sun-moon:       {name: Sun & moon, uses: timeline, status: live, default: [timeline], '14': ['-'], '27p': ['-'], '35p': ['-'], widest: '10:44am'}
   tiles:          {name: Tiles, uses: tiles, status: live, default: [tiles], widest: 'Triggered'}
   todo:           {name: To-do list, uses: checklist, status: live, default: [checklist], '14': ['-']}
   value-details:  {name: Value with details, uses: hero-dashboard/module, status: live, default: ['-'], '41': [hero-dashboard/module], '75': [hero-dashboard/module], '75p': [hero-dashboard/module], widest: '-12.5'}
@@ -197,7 +197,7 @@ terms:
   track:               {level: component,     of: Progress bar, what: 'the outlined bar a progress bar fills', aliases: []}
   now-marker:          {level: component,     of: Progress bar, what: 'the line across a progress bar for "now in the period"', aliases: [now marker]}
   alert row:           {level: component, of: Detail rows, what: 'the first detail row when a page flags something that has no row of its own (the weather: an official warning or the current condition)', aliases: [alert slot]}
-  pollen row:          {level: component, of: Detail rows, what: 'the weather''s last detail row while pollen is above 0: type and count (a forecast row on the 2.7" portrait)', aliases: [pollen slot]}
+  pollen row:          {level: component, of: Detail rows, what: 'the weather''s last detail row while pollen is above 0: type and count (a forecast row in a forecast table)', aliases: [pollen slot]}
   hour strip:          {level: module,   of: Strip, what: 'the strip of hour cells', aliases: []}
   day strip:           {level: module,   of: Strip, what: 'the strip of day cells', aliases: []}
   chart frame:         {level: '—',      of: Chart, what: 'what bar and line charts share: plot, label margin, clock-time axis, thresholds', aliases: []}

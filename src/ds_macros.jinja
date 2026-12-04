@@ -1198,32 +1198,32 @@
      'lolabel' its value; 'widest': a label the margin is sized for; 'tail': the statement in the slots after the last
      bar}; a bar with 'out' is outlined instead of filled. -#}
 {%- macro CHART_BARS(ns, x0, x1, y0, y1, n, bars, lines, ticks, endtxt, empty, cap=0, hi=0, minbar=1, flag=true, opt={}) -%}
-{%- set lw = namespace(w=0) -%}{%- for l in (lines | map(attribute=1) | list) + ([opt.widest] if opt.widest else []) -%}{%- set lw.w = [lw.w, VALUE_W(l, EP_TK.type.label[1], FONT[EP_TK.type.label[0]]) | int] | max -%}{%- endfor -%}
+{%- set lw = namespace(w=0) -%}{%- for l in (lines | map(attribute=1) | list) + ([opt.get('widest')] if opt.get('widest') else []) -%}{%- set lw.w = [lw.w, VALUE_W(l, EP_TK.type.label[1], FONT[EP_TK.type.label[0]]) | int] | max -%}{%- endfor -%}
 {%- set cf = namespace() -%}{{- CFRAME(cf, x0, x1, y0, y1, lw.w) -}}
 {%- set x0, top, base, ph = cf.x0, cf.top, cf.base, cf.ph -%}
 {%- set slot = cf.w // n -%}
 {%- set bw = slot - EP_TK.line.barGap -%}
 {%- set xe = x0 + n * slot - 1 -%}{%- set cf.xe = xe -%}
 {#- the scale's bottom (0 unless the page gives a negative one) and the zero line the bars stand on or hang under -#}
-{%- set lo = (opt.lo | default(0)) if not cap else 0 -%}
+{%- set lo = opt.get('lo', 0) if not cap else 0 -%}
 {%- set zero = base if lo >= 0 else (base - ((0 - lo) / (hi - lo)) * ph) | round | int -%}
 {%- set ly = namespace(l=[]) -%}
 {%- for v, l in lines -%}
 {%- set f = ((((v | float + 1) | log(10)) / ((cap + 1) | log(10))) if cap else ((v | float - lo) / (hi - lo))) -%}
 {%- set ly.l = ly.l + [[l, (base - ([[f, 0] | max, 1] | min) * ph) | round | int]] -%}
 {%- endfor -%}
-{%- set drawn = (bars | list) if opt.signed else (bars | selectattr('v', 'gt', 0) | list) -%}
+{%- set drawn = (bars | list) if opt.get('signed') else (bars | selectattr('v', 'gt', 0) | list) -%}
 {%- set wet = (drawn | length) > 0 -%}
 {%- set last = (drawn | map(attribute='i') | max) if wet else -1 -%}
-{#- dashed threshold lines first, bars on top; opt.signed: across the slots that have a bar -#}
-{%- if opt.signed and wet -%}{%- set cf.xe = x0 + (last + 1) * slot - EP_TK.line.barGap - 1 -%}{%- endif -%}
+{#- dashed threshold lines first, bars on top; opt.get('signed'): across the slots that have a bar -#}
+{%- if opt.get('signed') and wet -%}{%- set cf.xe = x0 + (last + 1) * slot - EP_TK.line.barGap - 1 -%}{%- endif -%}
 {%- for l, y in (ly.l if (wet and flag) else []) -%}{{- CTHRESH(ns, cf, l, y) -}}{%- endfor -%}
 {%- set cf.xe = xe -%}
 {%- for b in drawn -%}
 {%- set bx = x0 + b.i * slot -%}
 {%- set bh = [((b.f | abs) * ph) | round | int, minbar * EP_TK.line.base] | max -%}
 {%- if b.f >= 0 -%}{%- set by, bb = zero - bh, zero - 1 -%}{%- else -%}{%- set by, bb = zero + 1, [zero + bh, base - 1] | min -%}{%- endif -%}
-{%- if b.out -%}
+{%- if b.get('out') -%}
 {#- an outlined bar: paper inside, so no threshold runs through it -#}
 {{- R(ns, bx, by, bx + bw - 1, bb, color.paper) -}}{{- BOX(ns, bx, by, bx + bw - 1, bb, color.ink, EP_TK.line.base) -}}
 {%- else -%}
@@ -1234,19 +1234,19 @@
 {%- endif -%}
 {%- endfor -%}
 {#- the baseline is the zero line; a scale that goes under it labels its bottom -#}
-{%- if lo < 0 -%}{{- L(ns, x0, zero, xe, zero, EP_TK.line.base) -}}{{- CTHRESH(ns, cf, opt.lolabel, base, false) -}}
+{%- if lo < 0 -%}{{- L(ns, x0, zero, xe, zero, EP_TK.line.base) -}}{{- CTHRESH(ns, cf, opt.get('lolabel'), base, false) -}}
 {%- else -%}{{- CBASE(ns, cf) -}}{%- endif -%}
 {%- set tk = namespace(l=[]) -%}
 {%- for i, t in ticks -%}{%- set tk.l = tk.l + [[x0 + i * slot, t, 'lm' if i == 0 else 'mm']] -%}{%- endfor -%}
 {{- CAXIS(ns, cf, tk.l + [[xe, endtxt, 'rm']]) -}}
 {%- if not wet -%}{{- EMPTY(ns, empty, x0, xe - 1, top, base) -}}
-{%- elif opt.tail and last < n - 1 -%}{{- EMPTY(ns, opt.tail, x0 + (last + 1) * slot, xe - 1, top, base) -}}{%- endif -%}
+{%- elif opt.get('tail') and last < n - 1 -%}{{- EMPTY(ns, opt.get('tail'), x0 + (last + 1) * slot, xe - 1, top, base) -}}{%- endif -%}
 {%- endmacro -%}
 {%- macro BARCHART(ns, title, right, n, bars, lines, ticks, endtxt, foot, empty, stale=false, cap=0, hi=0, minbar=1, flag=true, opt={}) -%}
 {%- set W, H, P, TH = EP_TK.width, EP_TK.height, EP_TK.space.pad, EP_TK.space.titleRow -%}
 {{- TITLE(ns, title, right, W, P, TH, stale) -}}
 {{- CHART_BARS(ns, P, W - P - 1, CHART_Y0() | int, CHART_Y1() | int, n, bars, lines, ticks, endtxt, empty, cap, hi, minbar, flag, opt) -}}
-{%- if opt.signed or (bars | selectattr('v', 'gt', 0) | list | length) > 0 -%}{{- FOOT(ns, foot[0], foot[1], W, H, P, foot[2]) -}}{%- endif -%}
+{%- if opt.get('signed') or (bars | selectattr('v', 'gt', 0) | list | length) > 0 -%}{{- FOOT(ns, foot[0], foot[1], W, H, P, foot[2]) -}}{%- endif -%}
 {%- endmacro -%}
 {#- CHART_LINE: module 'Chart' as a line, inside the box x0 to x1, y0 to y1. pts = [{'ts', 'v': value, 'mx': the sample's maximum}],
      t0 to t1 the time axis (h12: 12-hour labels, CLOCK), lo to hi the fixed y-scale, warn and sev the thresholds, gap: a longer step breaks the line.
@@ -1269,9 +1269,9 @@
 {{ ((a / step) | round(0, 'floor') * step) | round(6) }},{{ ((b / step) | round(0, 'ceil') * step) | round(6) }}
 {%- endmacro -%}
 {%- macro CHART_LINE(ns, x0, x1, y0, y1, pts, t0, t1, lo, hi, warn, sev, gap, h12, flag=true, opt={}) -%}
-{%- macro LAB(v) -%}{{ (v | round | int | string) if not opt.dec else DECIMAL((v | round(opt.dec) | string).replace('.0', '')) }}{%- endmacro -%}
+{%- macro LAB(v) -%}{{ (v | round | int | string) if not opt.get('dec') else DECIMAL((v | round(opt.get('dec')) | string).replace('.0', '')) }}{%- endmacro -%}
 {#- label margin sized to the widest label + S; labels right-aligned to the padding -#}
-{%- set labs = ([hi, sev, warn] | map('round') | map('int') | map('string') | list) if not opt.widest else [opt.widest] -%}
+{%- set labs = ([hi, sev, warn] | map('round') | map('int') | map('string') | list) if not opt.get('widest') else [opt.get('widest')] -%}
 {%- set lw = namespace(w=0) -%}{%- for l in labs -%}{%- set lw.w = [lw.w, TEXT_W(l, EP_TK.type.label[1], FONT[EP_TK.type.label[0]]) | int] | max -%}{%- endfor -%}
 {%- set cf = namespace() -%}{{- CFRAME(cf, x0, x1, y0, y1, lw.w, true) -}}
 {%- set x0, pw, top, base, ph = cf.x0, cf.w, cf.top, cf.base, cf.ph -%}
@@ -1287,7 +1287,7 @@
 {%- set m = [p.mx, q.mx] | max -%}
 {%- set c = (color.severe if m >= sev else (color.warning if (m >= warn and color.warning != color.ink) else '')) if flag else '' -%}
 {%- set ml = [p.mn | default(p.v), q.mn | default(q.v)] | min -%}
-{%- set lc = (color.severe if ml <= opt.low[1] else (color.warning if (ml <= opt.low[0] and color.warning != color.ink) else '')) if opt.low else '' -%}
+{%- set lc = (color.severe if ml <= opt.get('low')[1] else (color.warning if (ml <= opt.get('low')[0] and color.warning != color.ink) else '')) if opt.get('low') else '' -%}
 {%- set segs.list = segs.list + [{'xa': xs(q.ts) | int, 'ya': ys(q.v) | int, 'xb': xs(p.ts) | int, 'yb': ys(p.v) | int, 'c': c, 'lc': lc}] -%}
 {%- endif -%}
 {%- endfor -%}
@@ -1304,17 +1304,17 @@
 {%- endfor -%}
 {#- thresholds: 1 px dashed (4 on / 4 off) across the plot, value labels in the margin -#}
 {#- a low reading's spans are filled under the line too -#}
-{%- if opt.low -%}
+{%- if opt.get('low') -%}
 {%- for s in segs.list -%}{%- if s.lc -%}{{- POLY(ns, [[s.xa, base], [s.xa, s.ya], [s.xb, s.yb], [s.xb, base]], s.lc) -}}{%- endif -%}{%- endfor -%}
 {%- endif -%}
 {#- an end label gives way to a threshold label that would come closer to it than a label's height -#}
-{%- set ty = ([lines[0][1], lines[1][1]] if flag else []) + ([ys(opt.low[0]) | int, ys(opt.low[1]) | int] if opt.low else []) -%}
+{%- set ty = ([lines[0][1], lines[1][1]] if flag else []) + ([ys(opt.get('low')[0]) | int, ys(opt.get('low')[1]) | int] if opt.get('low') else []) -%}
 {%- set lh = EP_TK.type.label[1] -%}
 {%- set near = namespace(top=false, base=false) -%}
 {%- for y in ty -%}{%- if (y - top) | abs < lh -%}{%- set near.top = true -%}{%- endif -%}{%- if (y - base) | abs < lh -%}{%- set near.base = true -%}{%- endif -%}{%- endfor -%}
 {%- for v, y in lines -%}{%- if (flag and loop.index0 < 2) or (loop.index0 == 2 and not near.top) -%}{{- CTHRESH(ns, cf, LAB(v), y, loop.index0 < 2) -}}{%- endif -%}{%- endfor -%}
-{%- if opt.low -%}{{- CTHRESH(ns, cf, LAB(opt.low[0]), ys(opt.low[0]) | int) -}}{{- CTHRESH(ns, cf, LAB(opt.low[1]), ys(opt.low[1]) | int) -}}{%- endif -%}
-{%- if opt.ends and not near.base -%}{{- CTHRESH(ns, cf, LAB(lo), base, false) -}}{%- endif -%}
+{%- if opt.get('low') -%}{{- CTHRESH(ns, cf, LAB(opt.get('low')[0]), ys(opt.get('low')[0]) | int) -}}{{- CTHRESH(ns, cf, LAB(opt.get('low')[1]), ys(opt.get('low')[1]) | int) -}}{%- endif -%}
+{%- if opt.get('ends') and not near.base -%}{{- CTHRESH(ns, cf, LAB(lo), base, false) -}}{%- endif -%}
 {#- paper notches where a threshold crosses a severe fill (on a yellow fill the dashes stay black) -#}
 {#- touching pieces on one threshold line are drawn as one (identical pixels, fewer elements) -#}
 {%- set nt = namespace(l0=[], l1=[]) -%}
@@ -1336,8 +1336,8 @@
 {%- for r in nt.l0 -%}{{- L(ns, r[0], lines[0][1], r[1], lines[0][1], 1, color.paper) -}}{%- endfor -%}
 {%- for r in nt.l1 -%}{{- L(ns, r[0], lines[1][1], r[1], lines[1][1], 1, color.paper) -}}{%- endfor -%}
 {#- a low threshold line runs under a high fill over the span's whole width: the same notch -#}
-{%- if opt.low -%}{%- for k in [0, 1] -%}
-{%- set yl = ys(opt.low[k]) | int -%}{%- set nl = namespace(l=[]) -%}
+{%- if opt.get('low') -%}{%- for k in [0, 1] -%}
+{%- set yl = ys(opt.get('low')[k]) | int -%}{%- set nl = namespace(l=[]) -%}
 {%- for s in segs.list -%}{%- if s.c and s.c != 'yellow' and s.xb > s.xa -%}
 {%- set pv = nl.l[-1] if nl.l else none -%}
 {%- set nl.l = (nl.l[:-1] + [[pv[0], [pv[1], s.xb] | max]]) if (pv and s.xa <= pv[1]) else (nl.l + [[s.xa, s.xb]]) -%}

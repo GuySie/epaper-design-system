@@ -19,7 +19,7 @@ ORDER_WIDE = str(ORDER)
 # badge, and the widest reading the page must show (registry.yaml: widest)
 WIDEST = "'-12°'"
 HERO = r"""{'text': (wx.temp | string) ~ '°', 'level': wx.temp_k, 'icon': wx.icon, 'moon': true, 'widest': """ + WIDEST + "}"
-PORT_HOURS, PORT_DAYS = 3, 3     # the 2.7" portrait's forecast table: hour rows, and at most this many day rows (as many as fit); one more without pollen
+PORT_HOURS, PORT_DAYS = 3, 3     # the forecast table (WXPORT): hour rows, and at most this many day rows (as many as fit); one more without pollen
 
 # macros used by every weather layout (prepended to the payload body)
 WXM = r'''

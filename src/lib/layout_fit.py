@@ -27,6 +27,7 @@ from hero_metrics import pairs, HERO_LADDER, ICON_LADDER      # noqa: E402
 FIT = {
     'weather_27l': [('wxp29h_negmoon', 'C'), ('wxp29h_neg', 'C'), ('wxp29h_plong', 'C')],
     'weather_27p': [('wxp29v_neg', 'C'), ('wxp29v_moon', 'C'), ('wxp29v_plong', 'C')],
+    'weather_35p': [('wxp29v_neg', 'C'), ('wxp29v_moon', 'C'), ('wxp29v_plong', 'C')],
     'weather_35': [('wxneg', 'C'), ('wx_moon', 'C'), ('wx_plong', 'C')],
     'weather_41': [('wx42_neg', 'C'), ('wx42_plong', 'C')],
     'weather_75': [('wx75_negmoon', 'C'), ('wx75neg', 'C'), ('wx75_plong', 'C')],

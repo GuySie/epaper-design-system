@@ -220,7 +220,7 @@ trigger:
   - unknown
 conditions: !input 'automation_conditions'
 variables:
-  ds_set: 'hznzts'
+  ds_set: 'trowsy'
   font_dir: !input 'font_dir'
   ds_devs: !input 'displays'
   weekday_lang: !input 'weekday_format'
@@ -274,6 +274,7 @@ action:
   data:
     background: white
     dither: none
+    tone_compression: 0
     rotate: !input 'rotate'
     payload: '{%- from ''ep_design.jinja'' import ep_draw -%} {{- (ep_draw | as_function)(''medication_27l'', ''main'', {''ds_set'':
       ds_set, ''ds_devs'': ds_devs, ''font_dir'': font_dir, ''ds_date'': ds_date, ''ds_overdue_k'': ds_overdue_k, ''header_title_display'':

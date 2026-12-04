@@ -107,6 +107,7 @@ The air in a room (CO2 graph 3.5") · A freezer's temperature, flagged when it w
 | [`epaper-blueprint-3.5-tiles.yaml`](blueprints/epaper-blueprint-3.5-tiles.yaml) | Tiles 3.5" | Up to six entities as tiles, each with an icon, its state and its label; with fewer entities the tiles grow. |
 | [`epaper-blueprint-3.5-to-do-list.yaml`](blueprints/epaper-blueprint-3.5-to-do-list.yaml) | To-do list 3.5" | A to-do list: the open items first, each with its box and its due day, then the done ones while there is room. An overdue item and one due today are flagged. |
 | [`epaper-blueprint-3.5-weather-at-a-glance.yaml`](blueprints/epaper-blueprint-3.5-weather-at-a-glance.yaml) | Weather at a glance 3.5" | The weather at a glance: the temperature large, with the condition icon, and one more reading under it. |
+| [`epaper-blueprint-3.5-weather-portrait.yaml`](blueprints/epaper-blueprint-3.5-weather-portrait.yaml) | Weather 3.5" portrait | Current weather with the temperature as the hero, its details, the coming hours and the coming days, with warnings and pollen as chips. |
 | [`epaper-blueprint-3.5-weather.yaml`](blueprints/epaper-blueprint-3.5-weather.yaml) | Weather 3.5" | Current weather with the temperature as the hero, its details and the coming hours, with warnings and pollen as chips. |
 | [`epaper-blueprint-4.1-appliance-run.yaml`](blueprints/epaper-blueprint-4.1-appliance-run.yaml) | Appliance run 4.1" | When a run of an appliance ends (a washing machine, a dryer, a dishwasher) and how far it is; with a door sensor, whether it still waits to be emptied. |
 | [`epaper-blueprint-4.1-bin-day.yaml`](blueprints/epaper-blueprint-4.1-bin-day.yaml) | Bin day 4.1" | The bin that is collected next, as a large word (on two lines when it is longer), with the day under it. Two bins on the same day are both shown. |
@@ -486,6 +487,10 @@ Weather 2.7" landscape
 Weather 2.7" portrait
 
 ![Weather 2.7" portrait](docs/images/epaper-blueprint-2.7-weather-portrait.png)
+
+Weather 3.5" portrait
+
+![Weather 3.5" portrait](docs/images/epaper-blueprint-3.5-weather-portrait.png)
 
 Weather 3.5"
 

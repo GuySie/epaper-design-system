@@ -252,7 +252,7 @@ def build_design(keys):
 {%- if layout not in EP_LAYOUTS or (c.ds_set | default('—') | string) != (EP_SET | string) -%}
 {%- set W, H, P, TH = EP_TK.width, EP_TK.height, EP_TK.space.pad, EP_TK.space.titleRow -%}
 {%- set pt = (EP_TXT[EP_L.page] | default({}))[weekday_lang] | default({}) -%}
-{{- TITLE(ns, header_title if header_title else (pt.default_title | default(EP_WTXT[weekday_lang].title)), as_timestamp(now()), W, P, TH) -}}
+{{- TITLE(ns, header_title if header_title | default('') else (pt.default_title | default(EP_WTXT[weekday_lang].title)), as_timestamp(now()), W, P, TH) -}}
 {%- set tt = EP_TK.type.title -%}{%- set sx = SPACE_S(tt[1]) | int -%}{%- set mw = W - 2 * P - 2 * sx -%}
 {%- set y0, y1 = P + TH + (P // 2), H - P -%}
 {{- R(ns, P - sx, y0, W - P - 1 + sx, y1 - 1, color.severe) -}}

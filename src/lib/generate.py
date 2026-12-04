@@ -224,7 +224,7 @@ def weather_extras(spec, names):
 
 def draw_step(payload):
     return {'action': 'opendisplay.drawcustom', 'target': {'device_id': I('displays')},
-            'data': {'background': 'white', 'dither': 'none', 'rotate': I('rotate'), 'payload': payload}}
+            'data': {**shared.DRAW, 'rotate': I('rotate'), 'payload': payload}}      # *Blueprint mechanics*, *The drawing step*
 
 
 SET_ID = '@@EPSET@@'

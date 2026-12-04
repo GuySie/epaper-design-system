@@ -23,6 +23,7 @@ Names:
   stalePages          the live pages that have a stale state
   noStalePages        the live pages that have none
   noThresholdPages    the live pages without a threshold input (flag_, warning_ or severe_)
+  drawnWith:MACRO     the screens whose layout calls that macro itself (not inside another macro), e.g. drawnWith:WXPORT
   uses:KEY[,KEY]      the live pages that use one of these patterns or versions (registry.yaml `uses`, e.g. uses:glance,glance/footer)
   mm:TIER:SIZE:x|cap[:DECIMALS]   a TRMNL cut's x-height or cap height on a tier, in millimetres (1 decimal unless given)
   dv:WxHxWMMxHMM:PATH a token the generator derives for a screen that has no tier yet (space.pad, type.data, icon.min,
@@ -129,6 +130,26 @@ def has_thresholds(d):
     return any(i['name'].startswith(('flag_', 'warning_', 'severe_')) for i in d.get('inputs') or [])
 
 
+def drawn_with(macro):
+    """the screens (in the registry's order) whose layout calls MACRO itself: in its payloads, outside the macros they define"""
+    import re
+    from layouts import layouts, registry
+    from impact import macros, spec_text
+    call = re.compile(r'\b%s\s*\(' % re.escape(macro))
+    found = set()
+    for lay in layouts():
+        text = spec_text(lay['spec'])
+        for body in sorted(macros(text).values(), key=len, reverse=True):
+            text = text.replace(body, '')
+        if call.search(text):
+            found.add(str(lay['screen']))
+    r = registry()
+    got = [r['screen_names'][s] for s in r['screens'] if s in found]
+    if not got:
+        raise KeyError(macro)
+    return ' and '.join(', '.join(got[:-1]) and [', '.join(got[:-1]), got[-1]] or got)
+
+
 def class_screens(cls):
     keys = [k for k in dt.KNOWN if dt.derive(*dt.KNOWN[k])[0]['sizeClass'] == cls]
     seen = []
@@ -164,6 +185,8 @@ def value(name):
         if not got:
             raise KeyError(arg)
         return got
+    if kind == 'drawnWith':
+        return drawn_with(arg)
     if kind == 'shared':
         import pages
         i = pages.shared()['inputs'][arg]

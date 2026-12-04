@@ -463,7 +463,7 @@ blueprint:
           selector:
             text: {}
 variables:
-  ds_set: 'hznzts'
+  ds_set: 'trowsy'
   ds_in:
     font_dir: !input 'font_dir'
     ds_devs: !input 'displays'
@@ -598,6 +598,7 @@ action:
   data:
     background: white
     dither: none
+    tone_compression: 0
     rotate: !input 'rotate'
     payload: |-
       {%- from 'ep_design.jinja' import ep_draw -%} {{- (ep_draw | as_function)('weather_calendar_75p', 'main' if forecast_entity != 'unavailable' else 'error',

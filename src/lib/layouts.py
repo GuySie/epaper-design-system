@@ -23,7 +23,7 @@ ORIENT = {'L': 'landscape', 'P': 'portrait'}
 def naming(page_name, screen_name):
     """a blueprint's name and file from its page and its screen (design system: Blueprint mechanics, Names and files):
     `E-paper <Page> <size>" [landscape|portrait]` and `epaper-blueprint-<size>-<page>[-landscape|-portrait].yaml`; the
-    orientation is there for a screen that has both"""
+    orientation is there where the screen's name gives one (`2.7" L`, `3.5" P`; the 3.5" held landscape keeps its plain name)"""
     import re
     size, _, o = screen_name.partition('" ')
     size, o = size.rstrip('"'), ORIENT.get(o.strip(), '')

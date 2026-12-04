@@ -69,19 +69,7 @@ layouts:
     defaults:
       rotate: '0'
     inputs:
-    - name: wind_or_precipitation
-      section: content
-      label: Rain or wind
-      help: "What follows today's high/low under the weather icon: today's rain, or the wind speed. An alert, a strong wind included, is shown in the footer."
-      selector:
-        select:
-          options:
-          - label: Today's rain
-            value: precipitation
-          - label: Wind speed
-            value: windspeed
-      default: precipitation
-      after: pollen_type
+    - include: weather_port_line
     notes:
     - 'Button devices sold as 2.9": configure the firmware for 168 x 384, or the top 16 px are cut off.'
   '35':
@@ -90,6 +78,13 @@ layouts:
     shows_instead: Current weather with the temperature as the hero, its details and the coming hours, with warnings and pollen as chips.
     drop_inputs:
     - start_with_today
+  35p:
+    spec: weather_35p
+    footer: "the alert, else (a) forecast conclusion (*Override order*, Footer)"
+    defaults:
+      rotate: '0'
+    inputs:
+    - include: weather_port_line
   '41':
     spec: weather_41
     footer: "(a) forecast conclusion"

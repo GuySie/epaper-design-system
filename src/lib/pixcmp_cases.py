@@ -146,7 +146,9 @@ CASES = [
     ('pic_medication_27l', 'medication_27l', 'skip', 'free'), ('pic_plants_41', 'plants_41', 'M', 'free'), ('pic_rain_35', 'rain_35', 'skip', 'fill'),
     ('pic_rain_27l', 'rain_27l', 'skip', 'fill'), ('pic_sun_moon_35', 'sun_moon_35', 'skip', 'fill'), ('pic_weather_calendar_75p', 'weather_calendar_75p', 'C', 'free'),
     ('pic_weather_glance_14', 'weather_glance_14', 'skip', 'free'), ('pic_weather_glance_35', 'weather_glance_35', 'skip', 'free'), ('pic_weather_27l', 'weather_27l', 'C', 'fill'),
-    ('pic_weather_27p', 'weather_27p', 'C', 'fill'), ('pic_weather_35', 'weather_35', 'C', 'fill'), ('pic_weather_41', 'weather_41', 'C', 'fill'),
+    # the 3.5" portrait: the 2.7" portrait's cases on its own tier
+    ('wxp29v_fog', 'weather_35p', 'C', 'fill'), ('wxp29v_cond', 'weather_35p', 'C', 'fill'), ('wxp29v', 'weather_35p', 'C', 'fill'), ('wxp29v_alert', 'weather_35p', 'C', 'fill'), ('wxp29v_warn', 'weather_35p', 'C', 'fill'), ('wxp29v_np', 'weather_35p', 'C', 'fill'), ('wxp29v_y', 'weather_35p', 'C', 'fill'), ('wxp29v_p0', 'weather_35p', 'C', 'fill'), ('wxp29v_moon', 'weather_35p', 'C', 'fill'), ('wxp29v_plong', 'weather_35p', 'C', 'fill'), ('wxp29v_title', 'weather_35p', 'C', 'fill'), ('wxp29v_neg', 'weather_35p', 'C', 'fill'),
+    ('pic_weather_27p', 'weather_27p', 'C', 'fill'), ('pic_weather_35p', 'weather_35p', 'C', 'fill'), ('pic_weather_35', 'weather_35', 'C', 'fill'), ('pic_weather_41', 'weather_41', 'C', 'fill'),
     ('pic_weather_426', 'weather_426', 'C', 'free'), ('pic_weather_75', 'weather_75', 'C', 'free'), ('pic_weather_75p', 'weather_75p', 'C', 'fill'),
     # Tiles (any entities as tiles): its states, then other configurations (fewer entities than tiles: CONFIG_CASES)
     ('tl', 'tiles_14', 'skip', 'free'), ('tl_widest', 'tiles_14', 'skip', 'free'), ('tl_title', 'tiles_14', 'skip', 'free'), ('tl_stale', 'tiles_14', 'skip', 'free'),
@@ -222,8 +224,8 @@ WEATHER_EXTRA = ['wx', 'wx_cond', 'wx_alert', 'wx_warn', 'wx_y', 'wxneg', 'wx_p0
 
 # the weather extras run on every weather layout below, at the layout's canvas size (check.py and baseline.py inject it),
 # with the layout's own gap and bottom rules; the error view is a centred block (no gap or bottom rule)
-EXTRA_KEYS = ('weather_calendar_75p', 'weather_glance_14', 'weather_27l', 'weather_27p', 'weather_35', 'weather_glance_35', 'weather_41', 'weather_75', 'weather_75p', 'weather_426')
-_RULES = {'weather_calendar_75p': ('C', 'free'), 'weather_glance_14': ('skip', 'free'), 'weather_27l': ('C', 'fill'), 'weather_27p': ('C', 'fill'), 'weather_35': ('C', 'fill'), 'weather_glance_35': ('skip', 'free'),
+EXTRA_KEYS = ('weather_calendar_75p', 'weather_glance_14', 'weather_27l', 'weather_27p', 'weather_35p', 'weather_35', 'weather_glance_35', 'weather_41', 'weather_75', 'weather_75p', 'weather_426')
+_RULES = {'weather_calendar_75p': ('C', 'free'), 'weather_glance_14': ('skip', 'free'), 'weather_27l': ('C', 'fill'), 'weather_27p': ('C', 'fill'), 'weather_35p': ('C', 'fill'), 'weather_35': ('C', 'fill'), 'weather_glance_35': ('skip', 'free'),
           'weather_41': ('C', 'fill'), 'weather_75': ('C', 'free'), 'weather_75p': ('C', 'fill'), 'weather_426': ('C', 'free')}
 EXTRA_CASES = [(s, key) + (('skip', 'free') if s == 'wx_err' else _RULES[key])
                for key in EXTRA_KEYS for s in WEATHER_EXTRA if s not in {c[0] for c in CASES if c[1] == key}]

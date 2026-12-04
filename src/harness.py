@@ -74,10 +74,27 @@ def require_raqm():
         sys.exit('Pillow has no Raqm (brew install fribidi, then reinstall Pillow): renders would not match the devices')
 
 
+class HAUndefined(jinja2.Undefined):
+    """Home Assistant's undefined value (homeassistant.helpers.template, make_logging_undefined, not strict): a plain
+    jinja2.Undefined that logs 'Template variable warning' each time a template prints, loops over or tests it. The run
+    keeps those messages in LAST['undef'] (*Blueprint mechanics*, *No template warnings*)."""
+    def _log(self):
+        LAST['undef'].append(self._undefined_message)
+
+    def __str__(self):
+        self._log(); return super().__str__()
+
+    def __iter__(self):
+        self._log(); return super().__iter__()
+
+    def __bool__(self):
+        self._log(); return super().__bool__()
+
+
 def make_env(sc):
     require_raqm()
     ct = os.environ.get('EP_CT')  # a config/custom_templates folder, for blueprints that import macros
-    env = ImmutableSandboxedEnvironment(extensions=['jinja2.ext.loopcontrols', 'jinja2.ext.do'], undefined=jinja2.ChainableUndefined,
+    env = ImmutableSandboxedEnvironment(extensions=['jinja2.ext.loopcontrols', 'jinja2.ext.do'], undefined=HAUndefined,
                                         loader=jinja2.FileSystemLoader(ct) if ct else None, bytecode_cache=_bytecode_cache())
 
     def as_function(macro):  # Home Assistant's as_function filter
@@ -306,7 +323,7 @@ def canvas_of(bp_path):
 
 
 # what the last run did besides drawing: the LED calls' devices and the template triggers that fire in the scenario's state
-LAST = {'led': [], 'fired': []}
+LAST = {'led': [], 'fired': [], 'undef': []}
 
 
 class NoDraw(SystemExit):
@@ -324,7 +341,7 @@ def run(bp_path, sc_path, out_png, choose_index=None):
     ctx = {'trigger': getattr(sc, 'TRIGGER', {'platform': 'time_pattern', 'entity_id': None})}
     ctx.update(getattr(sc, 'EXTRA_CTX', {}))
     # the template triggers, evaluated with the trigger variables in the scenario's state: which of them fire now
-    LAST['led'], LAST['fired'] = [], []
+    LAST['led'], LAST['fired'], LAST['undef'] = [], [], []
     tctx = {k: render_value(env, v, {}) for k, v in (doc.get('trigger_variables') or {}).items()}
     for t in doc.get('trigger') or doc.get('triggers') or []:
         if isinstance(t, dict) and t.get('trigger', t.get('platform')) == 'template' and \

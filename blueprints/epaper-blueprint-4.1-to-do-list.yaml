@@ -187,7 +187,7 @@ blueprint:
           selector:
             text: {}
 variables:
-  ds_set: 'hznzts'
+  ds_set: 'trowsy'
   font_dir: !input 'font_dir'
   ds_devs: !input 'displays'
   weekday_lang: !input 'weekday_format'
@@ -250,6 +250,7 @@ action:
       data:
         background: white
         dither: none
+        tone_compression: 0
         rotate: !input 'rotate'
         payload: '{%- from ''ep_design.jinja'' import ep_draw -%} {{- (ep_draw | as_function)(''todo_41'', ''main'', {''ds_set'':
           ds_set, ''ds_devs'': ds_devs, ''font_dir'': font_dir, ''ds_title'': ds_title, ''ds_todo'': ds_todo, ''language_map'':
@@ -261,6 +262,7 @@ action:
     data:
       background: white
       dither: none
+      tone_compression: 0
       rotate: !input 'rotate'
       payload: '{%- from ''ep_design.jinja'' import ep_draw -%} {{- (ep_draw | as_function)(''todo_41'', ''error'', {''ds_set'':
         ds_set, ''ds_devs'': ds_devs, ''font_dir'': font_dir, ''ds_title'': ds_title, ''language_map'': language_map, ''time_format'':

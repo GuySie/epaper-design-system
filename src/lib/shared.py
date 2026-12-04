@@ -7,7 +7,7 @@ The fragments:
   texts          `language_map` reads its page's texts from ep_i18n.jinja (EP_TXT, built from the page definitions' `texts`);
                  `weekday_short_map` and `months_short_map` read EP_DAYS_SHORT and EP_MONTHS_SHORT
   stale          `ds_stale`: the data is stale when the newest report is older than `stale_after` minutes (0 turns it off)
-  drawing        the opendisplay.drawcustom step: white background, no dither, the `rotate` input, the `displays` input
+  drawing        the opendisplay.drawcustom step: white background, no dither, no tone compression, the `rotate` input, the `displays` input
   button flash   the LED step that confirms a button press (two flashes on the pressed button's device)
   template note  the description's line on installing the design-system templates
 """
@@ -25,7 +25,7 @@ TEXTS = {'language_map': "\"{%- from 'ep_i18n.jinja' import EP_TXT -%}{{ EP_TXT[
          'months_short_map': "\"{%- from 'ep_i18n.jinja' import EP_MONTHS_SHORT -%}{{ EP_MONTHS_SHORT }}\""}
 STALE = ("{{ (stale_after | int(0)) > 0 and (ds_last_ts | float(0)) > 0 and (as_timestamp(now()) - (ds_last_ts | float(0)))"
          " > (stale_after | int(0)) * 60 }}")
-DRAW = {'background': 'white', 'dither': 'none', 'rotate': {'!input': 'rotate'}}
+DRAW = {'background': 'white', 'dither': 'none', 'tone_compression': 0, 'rotate': {'!input': 'rotate'}}   # *Blueprint mechanics*, *The drawing step*
 FLASH = {'action': 'opendisplay.activate_led', 'continue_on_error': True,
          'data': {'brightness': 16, 'color1': {'!input': 'led_color'}, 'device_id': '{{ device_id(trigger.entity_id) }}',
                   'flash_count1': 2, 'loop_delay1': {'!input': 'led_flash_delay'}, 'repeats': 1}}

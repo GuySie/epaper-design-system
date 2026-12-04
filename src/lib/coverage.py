@@ -42,6 +42,7 @@ COVERAGE = {
     'weather_glance_14':     wx('wxp16', 'wxp16_negmoon', 'wxp16_warn', 'wxp16_alert', 'wxp16_warn_g', 'wxp16_y', 'wxp16_title', 'wx_stale', 'wx_err', 'wxp16_alert', 'wx_p0', 'wxp16_plong'),
     'weather_27l':    wx('wxp29h', 'wxp29h_negmoon', 'wx_warn', 'wxp29h_alert', 'wx_warn_g', 'wx_y', 'wxp29h_title', 'wx_stale', 'wx_err', 'wxp29h_alert', 'wx_p0', 'wxp29h_plong'),
     'weather_27p':    wx('wxp29v', 'wxp29v_neg', 'wxp29v_warn', 'wxp29v_alert', 'wx_warn_g', 'wxp29v_y', 'wxp29v_title', 'wx_stale', 'wx_err', 'wxp29v_alert', 'wxp29v_p0', 'wxp29v_plong'),
+    'weather_35p':    wx('wxp29v', 'wxp29v_neg', 'wxp29v_warn', 'wxp29v_alert', 'wx_warn_g', 'wxp29v_y', 'wxp29v_title', 'wx_stale', 'wx_err', 'wxp29v_alert', 'wxp29v_p0', 'wxp29v_plong'),
     'weather_35':  wx('wx', 'wxneg', 'wx_warn', 'wx_alert', 'wx_warn_g', 'wx_y', 'wx_title', 'wx_stale', 'wx_err', 'wx_alert', 'wx_p0', 'wx_plong'),
     'weather_glance_35':   wx('wx35', 'wx35_neg', 'wx_warn', 'wx35_alert', 'wx_warn_g', 'wx_y', 'wx35_title', 'wx_stale', 'wx_err', 'wx35_alert', 'wx35_p0', 'wx35_plong'),
     'weather_41':   wx('wx42', 'wx42_neg', 'wx42_warn', 'wx42_alert', 'wx42_warn_g', 'wx_y', 'wx42_title', 'wx_stale', 'wx_err', 'wx42_alert', 'wx42_p0', 'wx42_plong'),

@@ -76,6 +76,7 @@ What a screen is, how its tokens follow from it, and the minimums it has to meet
 | `384x168-0.17` | 2.7" L | 62 × 29 mm |
 | `168x384-0.17` | 2.7" P | 29 × 62 mm |
 | `384x184-0.21` | 3.5" | 80 × 38 mm |
+| `184x384-0.21` | 3.5" P | 38 × 80 mm |
 | `400x300-0.21` | 4.1" (also the Seeed EN05 "4.1" MONO") | 84 × 63 mm |
 | `800x480-0.12` | 4.26" (the Seeed 4.26" kit, reports `4.3" MONO`) | 92.8 × 55.68 mm |
 | `800x480-0.20` | 7.5" L (the 7.3" Spectra panels derive the same tokens) | 163.2 × 97.92 mm |
@@ -118,7 +119,7 @@ The tokens are not tied to the devices above. A screen is described by four numb
 
 **A line without a width is drawn at `line.base`.** Every line drawn without an explicit width is drawn at `line.base`; a 1 px stroke (the paper gap, the two strokes of a data line) says so.
 
-**Same pixels, same spec.** A layout's spec draws it in pixels, so the layout for a screen with the same canvas reuses it with its own tokens: the 4.26" weather layout is the 7.5" spec. A spec that takes all of its geometry from the tokens also works on another canvas: the 4.26" Calendar and Next appointment layouts are the 4.1" specs. Literal sizes in a shared spec must come from tokens (lines at `line.base`, Regular lines in the regular cut of `type.primary`), or the denser screen inherits values below its floors.
+**Same pixels, same spec.** A layout's spec draws it in pixels, so the layout for a screen with the same canvas reuses it with its own tokens: the 4.26" weather layout is the 7.5" spec. A spec that takes all of its geometry from the tokens also works on another canvas: the 4.26" Calendar and Next appointment layouts are the 4.1" specs, and the 3.5" portrait Weather layout is the 2.7" portrait spec. Literal sizes in a shared spec must come from tokens (lines at `line.base`, Regular lines in the regular cut of `type.primary`), or the denser screen inherits values below its floors.
 
 **What still needs design per screen: the layout.** Tokens give every size; which modules a screen shows, and where, depends on its shape (square, landscape, portrait) and its row budget. A new screen of an existing shape reuses that shape's specs (*Same pixels, same spec*); a new shape needs specs of its own.
 
@@ -135,6 +136,7 @@ Sizes per screen are in the generated tables (*Space*, *Type tokens*, *Icon toke
 | 2.7" L | 384×168 | 0.167 mm | 24 (22) | 5 (6) | 39 | 19 |
 | 2.7" P | 168×384 | 0.167 mm | 24 (22) | 14 (16) | 16 | — |
 | 3.5" | 384×184 | 0.207 mm | 24 (22) | 6 (6) | 39 | 19 |
+| 3.5" P | 184×384 | 0.207 mm | 24 (22) | 14 (15) | 17 | — |
 | 4.1" | 400×300 | 0.21 mm | 24 (22) | 10 (11) | 39 | 18 |
 | 4.26" | 800×480 | 0.116 mm | 34 (31) | 11 (13) | 55 | 26 |
 | 7.5" L | 800×480 | 0.204 mm | 34 (31) | 11 (13) | 55 | 26 |
@@ -142,7 +144,7 @@ Sizes per screen are in the generated tables (*Space*, *Type tokens*, *Icon toke
 <!-- /registry:tier-budget -->
 
 - Character budgets come from the TRMNL bold cuts' average advance (7.7 / 9.3 / 13.5 px at 12 / 16 / 21). They are for planning only: digits are **not** fixed-width (`1` is 6 / 7 / 10 px, other digits 7 / 9 / 13), so blueprints measure real strings with the TRMNL advance table plus the fonts' kerning (`TEXT_W` / `VALUE_W` macros, `ADV` and `KRN` tables).
-- Layouts are drawn **per orientation**. The 2.7" and the 7.5" have separate landscape and portrait layouts. The `rotate` input only maps an upright layout to how the device is mounted.
+- Layouts are drawn **per orientation**. The 2.7", the 3.5" and the 7.5" are each a landscape and a portrait screen, each with its own layouts (which pages are drawn on which: *Pages*). A screen held both ways is named with its orientation (`2.7" L`, `2.7" P`), except the 3.5" held landscape, which keeps the plain name `3.5"` it had before the 3.5" P was added. The `rotate` input only maps an upright layout to how the device is mounted.
 
 ### Physical size minimums
 
@@ -157,6 +159,7 @@ Sizes per screen are in the generated tables (*Space*, *Type tokens*, *Icon toke
 | 2.7" L | 8 px | 1.3 | 4.8 |
 | 2.7" P | 8 px | 1.3 | 4.8 |
 | 3.5" | 10 px | 2.1 | 5.4 |
+| 3.5" P | 10 px | 2.1 | 5.4 |
 | 4.1" | 16 px | 3.4 | 5.3 |
 | 4.26" | 24 px | 2.8 | 5.0 |
 | 7.5" L | 24 px | 4.9 | 5.0 |
@@ -203,6 +206,7 @@ What each font measures on each tier (x-height / cap height):
 | Weather | 2.7" L | beside other content | 72 px | 64 | — | 53 px | 8.9 |
 | Weather | 2.7" P | beside other content | 72 px | 64 | — | 53 px | 8.9 |
 | Weather | 3.5" | beside other content | 64 px | 56 | — | 47 px | 9.7 |
+| Weather | 3.5" P | beside other content | 88 px | 72 | — | 64 px | 13.2 |
 | Weather | 4.1" | beside other content | 80 px | 64 | — / 32 | 58 px | 12.2 |
 | Weather | 4.26" | beside other content | 160 px | 136 | 32 / 40 | 117 px | 13.6 |
 | Weather | 7.5" L | beside other content | 160 px | 136 | 32 / 40 | 117 px | 23.9 |
@@ -338,11 +342,11 @@ The same on every screen. Each one could be different; this is why it is what it
 | Hero ladder | <!-- v:heroLadder -->multiples of 8 from 56 to 160, then multiples of 32 to 320<!-- /v --> | Space Grotesk is an outline font, so in 1-bit every size is equally crisp; what matters is that the floor and *fill before you float* find a close fit. Below 160 steps of 8 px are <!-- v:heroStepPct -->5–14 %<!-- /v -->; above it 32 px steps (<!-- v:heroStepPctUp -->11–20 %<!-- /v -->) are enough: only the largest screens reach them, and steps of 16 px (tried 2026-11-20) moved two layouts and cost one its hour icons. <!-- v:heroMinUsed -->56<!-- /v --> is the smallest hero of any layout today; 320 fills the 7.09" Glance | every hero; the measured tables (`SGB`, `HUP`, `HDN`) are generated for every rung by `lib/hero_metrics.py` |
 | Icon ladder | <!-- v:iconLadder -->16 · 20, then multiples of 8 to 160, then multiples of 32 to 320<!-- /v --> | the hero ladder's steps, so an icon can follow its hero; 16, 20 and 24 stay because the stroke floor picks them (`icon.min`). An icon's size is compared through its glyph height: the median ink of the weather glyphs, measured per rung (`lib/hero_metrics.py`) | `icon.heroShared`, `icon.heroAloneSteps`, every icon slot |
 | Stroke multiples | `line.*` in *Lines and strokes* (multiples of `line.base`) | a heavy divider works without other lines; a tick reads as a tick without touching the axis labels' `space.s`; an even dash reads as "a level", the longer forecast dash never reads as a threshold; dots are the quietest line; a data line outweighs the other lines without filling in. Multiples of `line.base` keep all of it in proportion on dense screens | every line and data stroke, `space.axis` |
-| `space.tightMm` | <!-- v:dt:TIGHT_MM -->40<!-- /v --> mm | a canvas narrower than this (<!-- v:tightScreens -->1.4" 26 mm, 2.7" P 29 mm<!-- /v -->) attaches units to their value; physical, so a dense screen isn't judged by its pixels. Any value <!-- v:tightRange -->above 29 mm up to 62 mm<!-- /v --> gives the same result on today's screens | unit spacing |
+| `space.tightMm` | <!-- v:dt:TIGHT_MM -->40<!-- /v --> mm | a canvas narrower than this (<!-- v:tightScreens -->1.4" 26 mm, 2.7" P 29 mm, 3.5" P 38 mm<!-- /v -->) attaches units to their value; physical, so a dense screen isn't judged by its pixels. Any value <!-- v:tightRange -->above 38 mm up to 62 mm<!-- /v --> gives the same result on today's screens | unit spacing |
 | `space.unitGapNone` | <!-- v:unitGapNone -->`%`, `C`, `F`, `h`, `min`, `am`, `pm`<!-- /v --> (`C`, `F` after °) | typographic convention: these symbols attach | unit spacing |
 | Warning outline | `chip.warning` (*Chips*); where it sits: *Spacing (internal)*, *Chips hang outward* | where a panel has no warning colour, outline against fill gives two strengths without a mark; outside the box, the text keeps its gap | chips, `OMERGE` |
 | Native cut tolerance | a native cut within <!-- v:dt:NATIVE_TOL_MM -->0.05<!-- /v --> mm under a type floor is used instead of the 2× cut above it; between two native cuts the floor holds exactly | a drawn glyph reads better than a doubled one; chosen on the 4.26" device | `type.data`, `type.label` on dense screens |
-| Forecast horizon | hour strip: <!-- v:spec:weather_35:HOURS -->4<!-- /v --> hours on the 3.5", 4.1" and 2.7" landscape, <!-- v:spec:weather_75:HOURS -->6<!-- /v --> hours on the 800 × 480 weather layouts, <!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours on the 7.5" portrait (hour cells as wide as the day cells, so the two strips share columns), <!-- v:spec:_wx:PORT_HOURS -->3<!-- /v --> hour rows on the 2.7" portrait; day strip: <!-- v:spec:weather_41:DAYS -->5<!-- /v --> days, up to <!-- v:spec:_wx:PORT_DAYS -->3<!-- /v --> day rows on the 2.7" portrait (as many as fit) | the next few hours and a working week are what the screen answers; more cells would shrink every value | the strip's cell width, `icon.strip*` |
+| Forecast horizon | hour strip: <!-- v:spec:weather_35:HOURS -->4<!-- /v --> hours on the 3.5", 4.1" and 2.7" landscape, <!-- v:spec:weather_75:HOURS -->6<!-- /v --> hours on the 800 × 480 weather layouts, <!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours on the 7.5" portrait (hour cells as wide as the day cells, so the two strips share columns), <!-- v:spec:_wx:PORT_HOURS -->3<!-- /v --> hour rows in a forecast table; day strip: <!-- v:spec:weather_41:DAYS -->5<!-- /v --> days, up to <!-- v:spec:_wx:PORT_DAYS -->3<!-- /v --> day rows in a forecast table (as many as fit) | the next few hours and a working week are what the screen answers; more cells would shrink every value | the strip's cell width, `icon.strip*` |
 | Axis ticks | CO2 chart: <!-- v:dt:TIME_TICKS -->5<!-- /v --> time ticks, evenly spaced, both ends included; rain chart: every <!-- v:spec:rain_35:TICK_EVERY -->6<!-- /v --> bars and the end | enough to place a reading in time without crowding the labels | the axis band |
 | Hero gap | hero size ÷ <!-- v:dt:HERO_GAP_DIV -->7<!-- /v --> (`space.heroGap`) | the smallest gap that still reads as one group at every hero size; the same distance keeps a numeral clear of a line | the hero group, the Glance secondary, the hero clearance, the pixel check |
 | Hero icon | glyph height at most <!-- v:dt:HERO_ICON_K -->1<!-- /v --> × the digit height beside other content, <!-- v:dt:HERO_ICON_K_ALONE -->1.2<!-- /v --> × on its own; on its own never under <!-- v:heroIconMin -->2/3<!-- /v --> of it | *Hero group* (icon from *h*, smallest icon on its own) | `icon.heroShared`, `icon.heroAloneSteps` |
@@ -353,18 +357,18 @@ The same on every screen. Each one could be different; this is why it is what it
 ### Space
 
 <!-- registry:tier-space -->
-| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` | Rule |
-|---|---|---|---|---|---|---|---|---|---|
-| `space.pad` (P) | 10 | 8 | 8 | 10 | 16 | 24 | 24 | 24 | ~5 % of the short side, ≥ 1.3 mm, even |
-| `space.m` (M) | 5 | 4 | 4 | 5 | 8 | 12 | 12 | 12 | `space.pad` ÷ 2 |
-| `space.l` (L) | 10 | 8 | 8 | 10 | 16 | 24 | 24 | 24 | `space.pad` |
-| `space.titleRow` (TH) | 17 | 16 | 16 | 16 | 16 | 23 | 22 | 22 | cap height of `type.title` + `space.s` + `line.base` |
-| `space.row` (list row) | 34 | 24 | 24 | 24 | 24 | 34 | 34 | 34 | `rowMin` + 2 × `space.s` |
-| `space.rowDense` (calendar, plant list) | 31 | 22 | 22 | 22 | 22 | 31 | 31 | 31 | `rowMin` + `space.s` + `space.xs` |
-| `space.detailRow` | 25 | 18 | 18 | 18 | 18 | 25 | 25 | 25 | `rowMin` + `space.xs`: label/value rows beside a hero |
-| `space.footer` | 23 | 16 | 16 | 16 | 16 | 23 | 22 | 22 | footer: `line.base` + `space.s` + cap height of `type.data` |
-| `space.axis` | 21 | 15 | 15 | 15 | 15 | 27 | 18 | 18 | chart axis under the baseline: `line.tick` + `space.s` + cap height of `type.label` |
-| `space.heroGap` | hero ÷ 7 | | | | | | | | number ↔ icon, hero ↔ secondary, hero clearance |
+| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 3.5" P `184x384-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` | Rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `space.pad` (P) | 10 | 8 | 8 | 10 | 10 | 16 | 24 | 24 | 24 | ~5 % of the short side, ≥ 1.3 mm, even |
+| `space.m` (M) | 5 | 4 | 4 | 5 | 5 | 8 | 12 | 12 | 12 | `space.pad` ÷ 2 |
+| `space.l` (L) | 10 | 8 | 8 | 10 | 10 | 16 | 24 | 24 | 24 | `space.pad` |
+| `space.titleRow` (TH) | 17 | 16 | 16 | 16 | 16 | 16 | 23 | 22 | 22 | cap height of `type.title` + `space.s` + `line.base` |
+| `space.row` (list row) | 34 | 24 | 24 | 24 | 24 | 24 | 34 | 34 | 34 | `rowMin` + 2 × `space.s` |
+| `space.rowDense` (calendar, plant list) | 31 | 22 | 22 | 22 | 22 | 22 | 31 | 31 | 31 | `rowMin` + `space.s` + `space.xs` |
+| `space.detailRow` | 25 | 18 | 18 | 18 | 18 | 18 | 25 | 25 | 25 | `rowMin` + `space.xs`: label/value rows beside a hero |
+| `space.footer` | 23 | 16 | 16 | 16 | 16 | 16 | 23 | 22 | 22 | footer: `line.base` + `space.s` + cap height of `type.data` |
+| `space.axis` | 21 | 15 | 15 | 15 | 15 | 15 | 27 | 18 | 18 | chart axis under the baseline: `line.tick` + `space.s` + cap height of `type.label` |
+| `space.heroGap` | hero ÷ 7 | | | | | | | | | number ↔ icon, hero ↔ secondary, hero clearance |
 <!-- /registry:tier-space -->
 
 **The detail column** beside a hero has no fixed width: it is its widest label (in the device's language, `type.fieldLabel`) + `space.l` + the widest value its rows can show (100 km/h, 1050 hPa, 12:00 PM, −10° / −15°, in the device's units; the pollen row counts as its configured type and a 3-digit count, *Pollen*). It follows the language and units, never the live values, so nothing moves when the weather changes; the hero centres in what is left, `space.l` from the column (`DCOLW`).
@@ -396,10 +400,10 @@ Text-bound (follow the text, not the tier):
 Per tier:
 
 <!-- registry:tier-line -->
-| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
-|---|---|---|---|---|---|---|---|---|
-| `line.base` | 2 px | 1 px | 1 px | 1 px | 1 px | 2 px | 1 px | 1 px |
-| `line.series` | 3 px | 2 px | 2 px | 2 px | 2 px | 3 px | 3 px | 3 px |
+| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 3.5" P `184x384-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
+|---|---|---|---|---|---|---|---|---|---|
+| `line.base` | 2 px | 1 px | 1 px | 1 px | 1 px | 1 px | 2 px | 1 px | 1 px |
+| `line.series` | 3 px | 2 px | 2 px | 2 px | 2 px | 2 px | 3 px | 3 px | 3 px |
 <!-- /registry:tier-line -->
 
 Every stroke follows `line.base`, so one physical line sets them all: a dense screen gets proportionally thicker lines and longer dashes, and a data line always outweighs the other lines. Dash and gap lengths are whole pixels, so every panel renders the same dashes.
@@ -449,16 +453,16 @@ Values per panel type are in *Values per panel* below. Layouts only ever name th
 **Roles per tier** (`type.*`): which font and size a role takes on each tier.
 
 <!-- registry:tier-type -->
-| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
-|---|---|---|---|---|---|---|---|---|
-| `type.title` | 16 B | 16 B | 16 B | 16 B | 16 B | 21 B | 21 B | 21 B |
-| `type.stamp` | 16 B | 12 B | 12 B | 12 B | 12 B | 21 B | 16 B | 16 B |
-| `type.label` (field labels, captions) | 16 B | 12 B caps only | 12 B caps only | 12 B | 12 B | 21 B | 16 B | 16 B |
-| `type.fieldLabel` (labels beside a hero) | 16 B | 12 B | 12 B | 12 B | 12 B | 21 B | 21 R | 21 R |
-| `type.data` (values, names, cells) | 21 B | 16 B | 16 B | 16 B | 16 B | 21 B | 21 B | 21 B |
-| `type.primary` (an item's main line) | — | — | — | 21 R / 21 B | 21 R / 21 B | 21 B / 21 B | 21 R / 21 B | 21 R / 21 B |
-| `type.secondary` (the Glance secondary under the hero) | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B |
-| `type.unit` (after `type.data`) | 16 R | 16 R | 16 R | 12 R | 12 R | 21 R | 16 R | 16 R |
+| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 3.5" P `184x384-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
+|---|---|---|---|---|---|---|---|---|---|
+| `type.title` | 16 B | 16 B | 16 B | 16 B | 16 B | 16 B | 21 B | 21 B | 21 B |
+| `type.stamp` | 16 B | 12 B | 12 B | 12 B | 12 B | 12 B | 21 B | 16 B | 16 B |
+| `type.label` (field labels, captions) | 16 B | 12 B caps only | 12 B caps only | 12 B | 12 B | 12 B | 21 B | 16 B | 16 B |
+| `type.fieldLabel` (labels beside a hero) | 16 B | 12 B | 12 B | 12 B | 12 B | 12 B | 21 B | 21 R | 21 R |
+| `type.data` (values, names, cells) | 21 B | 16 B | 16 B | 16 B | 16 B | 16 B | 21 B | 21 B | 21 B |
+| `type.primary` (an item's main line) | — | — | — | 21 R / 21 B | 21 R / 21 B | 21 R / 21 B | 21 B / 21 B | 21 R / 21 B | 21 R / 21 B |
+| `type.secondary` (the Glance secondary under the hero) | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B |
+| `type.unit` (after `type.data`) | 16 R | 16 R | 16 R | 12 R | 12 R | 12 R | 21 R | 16 R | 16 R |
 <!-- /registry:tier-type -->
 
 - `type.unit`: see *Units and numbers*, *Units are drawn one font step down*.
@@ -469,10 +473,10 @@ Values per panel type are in *Values per panel* below. Layouts only ever name th
 ### Icon tokens
 
 <!-- registry:tier-icon -->
-| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
-|---|---|---|---|---|---|---|---|---|
-| `icon.min` | 24 | 20 | 20 | 16 | 16 | 32 | 16 | 16 |
-| `icon.inline` | 24 | 20 | 20 | 16 | 16 | 32 | 24 | 24 |
+| Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 3.5" P `184x384-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
+|---|---|---|---|---|---|---|---|---|---|
+| `icon.min` | 24 | 20 | 20 | 16 | 16 | 16 | 32 | 16 | 16 |
+| `icon.inline` | 24 | 20 | 20 | 16 | 16 | 16 | 32 | 24 | 24 |
 <!-- /registry:tier-icon -->
 
 - `icon.ladder`: the icon ladder (*Style choices*, Icon ladder). Each step in `icon.heroAloneSteps` runs through every rung between its ends. The hero and strip icons are measured per layout (*Measured*; their values: *Physical size minimums*).
@@ -550,7 +554,7 @@ Blueprints only ever use these drawcustom names. In the templates a token is rea
 8. **Eight languages.** Weekdays are 2 letters and months 3, in every language. Budgets are checked against the **longest** translation of each string.
 9. **Separators.** ` · ` (middle dot with spaces) joins parts of one line or title (`CO2 · BEDROOM`, `TOMORROW · 09:00–10:30`). An en dash `–` without spaces marks a range of times (`14:50–15:00`). `—` only stands for a missing value.
 10. **Dates in captions.** A time less than 24 hours away is the clock time alone (`RESET 22:00`); further away it is weekday + time, as in the update stamp (`RESET MO 9:00`). Never a month-and-day phrase built from words (`Reset Nov 9 at 00:20`).
-11. **Short hour labels.** Forecast hours read `15:00` (`3 PM`) where the column has room. Where it is narrow (the 2.7" portrait's row labels) they shorten to `15h` (`3pm`): the `h`/`pm` is styled as a unit (*Units and numbers*, *Units are drawn one font step down* and *A space separates a value from its unit*), never uppercased, like the `h` in a duration.
+11. **Short hour labels.** Forecast hours read `15:00` (`3 PM`) where the column has room. Where it is narrow (the forecast table's row labels) they shorten to `15h` (`3pm`): the `h`/`pm` is styled as a unit (*Units and numbers*, *Units are drawn one font step down* and *A space separates a value from its unit*), never uppercased, like the `h` in a duration.
 12. **Accents hang.** Text is placed and aligned by its letters, never by their accents: an accent on a capital (`PRÓXIMA`, `SLJEDEĆI`, `ÅR`) may rise above the cap height, into the padding where the text line starts at P, as a descender hangs below the baseline. Nothing moves for an accent: a title in Spanish sits where the same title sits in English.
 
 ### Hierarchy by size
@@ -567,7 +571,7 @@ TRMNL12 and TRMNL16 text is always Bold (*Physical size minimums*), so weight ca
 1. **Units are drawn one font step down, in the Regular cut**, on the same baseline as the number: TRMNL21 → TRMNL16 Regular, TRMNL16 → TRMNL12 Regular (beside a hero number: `type.secondary`'s size, *Hero group*, *A unit beside the number*), never below the label floor, and never in a cut the floor allows only in capitals (the 2.7"'s TRMNL12): there the unit keeps the value's size (`type.unit`, *Type tokens*). A unit is predictable from its value and position, so it only has to be recognised, not read: the smaller, lighter cut makes the number stand out. In payloads a value is written `number¦unit` (more segments alternate big / small); the `T` macro splits it, measures each part with the TRMNL advance table plus the fonts' kerning, and places them.
    - This is the only text below `stroke.min` (1 px strokes, accepted for that). Never use it for anything that has to be read: words after a value are their own segment (`2.6¦mm¦ TODAY`, `922¦ppm¦ · 15:27`).
 2. **A space separates a value from its unit**: one space of the unit's own font (`space.unitGap`, *Space*; the `UGAP` macro): `2.6 mm`, `18 km/h`, `1012 hPa`, `96 ppm`.
-   - **Narrow canvases are tight:** a canvas narrower than `space.tightMm` (<!-- v:tightScreens -->1.4" 26 mm, 2.7" P 29 mm<!-- /v -->) keeps units attached (`2.6mm`). Set by canvas width for the whole screen (the `TITLE` macro sets `DS.tight`), never per cell, so one screen never mixes the two. On wide screens a cell that doesn't fit with the space shortens its content first (precision, the compact range), never drops the space.
+   - **Narrow canvases are tight:** a canvas narrower than `space.tightMm` (<!-- v:tightScreens -->1.4" 26 mm, 2.7" P 29 mm, 3.5" P 38 mm<!-- /v -->) keeps units attached (`2.6mm`). Set by canvas width for the whole screen (the `TITLE` macro sets `DS.tight`), never per cell, so one screen never mixes the two. On wide screens a cell that doesn't fit with the space shortens its content first (precision, the compact range), never drops the space.
    - **Attached everywhere** (`space.unitGapNone`): `%` (English practice: `81%`, small Regular), the `C`/`F` after a degree sign, and compound tokens: durations (`8h40min`) and short hour labels (`15h`, `3pm`).
    - **The degree sign belongs to the number:** `°` is drawn at the value's size, in the **Regular** cut, attached (`12°`, `13° / 6°`), so it reads as part of the value without outweighing bold digits. A `C` or `F` after it is the unit: small Regular, attached (`21.4°C`). The `T` macro splits `°`, `°C`, `°F` and `%` automatically, also inside ranges. Hero numerals in Space Grotesk keep their own full-size `°`.
 3. **Temperature:** `°` alone wherever the context is weather; `°C` / `°F` where it isn't (entity lists).
@@ -624,7 +628,7 @@ Three levels, the same on every module:
 | Warning (`warning_*` input crossed) | **Warning chip** (`chip.warning`, *Chips*) | Outline |
 | Severe (`severe_*` input crossed) | **Severe chip**: severe fill, on-severe text | Ink chip |
 
-- The label and value change **together**. Never highlight just one. On a label/value row (detail rows, plant and entity rows) **one chip spans the label and the value**, as a band. In a table (hour and day cells, the 2.7" portrait's forecast rows) the column header is shared by several values, so each flagged value gets its own chip and a flagged condition chips the header.
+- The label and value change **together**. Never highlight just one. On a label/value row (detail rows, plant and entity rows) **one chip spans the label and the value**, as a band. In a table (hour and day cells, forecast rows) the column header is shared by several values, so each flagged value gets its own chip and a flagged condition chips the header.
 - **Colour is the level, the label is the source.** Our own thresholds and official warnings use the same two chips; the text says which is which (`NOW · THUNDERSTORM` against `CODE YELLOW · FOG`). Only a measured value past a severe threshold or an official orange / red warning is severe by default.
 - **Chip text is in capitals**, like labels, including warning subjects taken from a sensor (`CODE ORANGE THUNDERSTORM`). A flagged word's hero block is a chip whose Glance secondary keeps its own case (*Glance with a word*, *Flagged*).
 - **A warning or severe chip names its subject or its problem.** A value alone is only enough when a label sits next to it (detail rows). Otherwise the chip carries the word: the condition (`FOG`), the subject (`BIRCH 96 ppm`), or a status. Medication: the press date followed by the status, `SU 8 NOV · OVERDUE` (warning) / `SU 8 NOV · MISSED` (severe), so the date stays with the hero time it belongs to. The stale chip is the one exception (fixed place, `!`). A glance chip without a row label carries its word: `MAX/MIN 11°/3°`, or the values alone where that doesn't fit (`11°/3°`). Chip widths are measured (`VALUE_W`), never estimated per character.
@@ -705,7 +709,7 @@ A component is one drawn building block with a fixed job; it can contain other c
 | **Hero group** | Number (on a Glance also a word) then icon, centred by ink in the space it owns. Two versions: *on its own* (in the hero block) and *beside other content* (in the hero band, the event hero); see *Hero group* | number, icon, area, level | `type.hero*`, `icon.hero*`, `space.heroGap` | `HERO_ALONE` on its own, `HERO_SHARED` beside other content; `HERO_LEFT`, `HERO_INK_X` |
 | **Glance secondary** | The one text line under the hero on a Glance: a value as plain text, or a chip at a level; its box is a chip's height. What goes there is the page's rule (the weather's: today's high/low, *Glance with a footer*) | text, level | `type.secondary`, `chip.*` | drawn in `HBLOCK`; the weather's is `SECOND` |
 | **Hour cell / Day cell** | One column of a strip: label, optional icon, values. Rules: *Hour cell / Day cell*, below the table | hour or day | `type.data`, `space.xs`, `icon.strip*`, `chip.*` | `HCELL`, `DCELL`, `DATA_REGULAR` |
-| **Forecast row** | One row of the 2.7" portrait's forecast table: label, mm, temperature. Rules: *Forecast row*, below the table | hour or day | `type.data`, `space.row`, `space.l`, `chip.*` | `RROW`, `RCHIP` |
+| **Forecast row** | One row of the forecast table: label, mm, temperature. Rules: *Forecast row*, below the table | hour or day | `type.data`, `space.row`, `space.l`, `chip.*` | `RROW`, `RCHIP` |
 | **Key-value row** | Name and value in a list, one or two columns, row lines | name, value, level | `type.label`, `type.data`, `space.row` (`space.rowDense` on the 4.1" plant list), `space.l`, `line.base`, `chip.*` | `KVLIST` / `KV` (read their tokens; `ROW` draws) |
 | **Event row** | One event: the start time in a column, the title, and the label text line under it (`TOMORROW · UNTIL 10:30`); see *Event list* | event | `type.primary`, `type.label`, `space.s`, `line.base` | drawn in `ELIST` |
 | **Checkbox row** | One to-do item: checkbox, item, due day | item, done, due, level | `type.data`, `type.label`, `space.row`, `space.s`, `line.base`, `chip.*` | `CHECKROWS` |
@@ -774,7 +778,7 @@ A module is one block of content on a screen, built from components (and other m
 | **Level meter** | *Reserved: no blueprint uses it.* A level in four segments. Rules: *Level meter*, below the table. | level | — | `METER` |
 | **Hero block** | The hero group *on its own* and the Glance secondary under it, centred as one block (*Hero group*, hero centring; the secondary's chip box is reserved, so nothing moves when a chip appears; a flagged word fills the block, *Glance with a word*; a progress bar between them, *Glance with a progress bar*). The Glance's one module under the title row; see *Glance*. | hero, icon, levels, Glance secondary | `type.heroAlone`, `icon.heroAloneSteps`, `type.secondary`, `space.heroGap` | `HBLOCK`, `HERO_BLOCK_Y`; two stacked words: `WORD_STACK`, `WORD_SPLIT`; a flagged word: `WORD_BLOCK` |
 | **Hero band** | The hero group *beside other content* and the detail rows, **centred by ink between the title line and the next line** (the strip's, or the module's). Rules: *Hero dashboard* under *Patterns*. | hero, icon, rows | `type.heroShared`, `icon.heroShared`, `space.l` | `HBAND` |
-| **Forecast table** | The 2.7" portrait's strips: forecast rows for the hours, the days and the pollen, stacked bottom up as one block of fixed rows; see *Forecast row*. | hours, days, pollen | `type.data`, `space.row`, `space.l` | `RROW` |
+| **Forecast table** | The strips of the narrow portrait weather layouts (<!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v -->): forecast rows for the hours, the days and the pollen, stacked bottom up as one block of fixed rows; see *Forecast row*. | hours, days, pollen | `type.data`, `space.row`, `space.l` | `RROW` |
 | **Code block** | The code with its quiet zone and the label/value text lines beside it (under it on a portrait screen); see *Code*. | data, text lines | `tier.pitch`, `space.l` | — (mock-up) |
 | **Month grid** | Weekday labels over seven columns of day numbers; today boxed, event dots; see *Month*. | month, events | `type.label`, `type.data`, `space.row`, `line.base` | — (mock-up) |
 | **Text block** | Wrapped text and the sender text line; see *Note*. | text, sender | `type.primary`, `type.data`, `type.label`, `space.s` | — (mock-up) |
@@ -838,7 +842,7 @@ The footer is an **optional single text line at the bottom of a screen**. It say
 | Sun & moon 3.5" | (a) day length (the moon and its phase are on the timeline) |
 | To-do list 2.7" L, 2.7" P, 3.5", 4.1", 7.5" L, 7.5" P | (a) the count of open and done items |
 | Weather 2.7" L, 3.5" | none (no room; the strip is the last module) |
-| Weather 2.7" P | the alert, else (a) forecast conclusion (*Override order*, Footer) |
+| Weather 2.7" P, 3.5" P | the alert, else (a) forecast conclusion (*Override order*, Footer) |
 | Weather 4.1", 7.5" P | (a) forecast conclusion |
 | Weather 4.26", 7.5" L | none (strips fill the panel; sunrise/sunset in the detail rows) |
 | Weather at a glance 1.4", 3.5" | the alert, else (a) forecast conclusion with pollen at the right (*Glance with a footer*) |
@@ -881,7 +885,7 @@ Every gap inside a layout comes from one scale. M and L follow the padding, so t
 
 ## Patterns
 
-A pattern is what a kind of screen looks like: which modules, in which order, and how they share the space. Its versions are subsections; pages fill it (see *Pages*). A pattern is drawn by one macro (the *Macro* column), which puts its modules on the screen; the page passes its content and words. The Hero dashboard's general parts are in the kit: the hero band (`HBAND`) and the version *with a chart or list* (`HERODASH`, which leaves its bottom half to the page's module). The version *with forecast strips* is the weather's own (`WXDASH`, and `WXPORT` for the 2.7" portrait): forecast strips are weather content, so those two sit with the weather page's pieces and read its data.
+A pattern is what a kind of screen looks like: which modules, in which order, and how they share the space. Its versions are subsections; pages fill it (see *Pages*). A pattern is drawn by one macro (the *Macro* column), which puts its modules on the screen; the page passes its content and words. The Hero dashboard's general parts are in the kit: the hero band (`HBAND`) and the version *with a chart or list* (`HERODASH`, which leaves its bottom half to the page's module). The version *with forecast strips* is the weather's own (`WXDASH`, and `WXPORT` for the forecast table, on the <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v -->): forecast strips are weather content, so those two sit with the weather page's pieces and read its data.
 
 <!-- registry:patterns -->
 | Pattern | Modules | Versions | Status | Macro |
@@ -963,14 +967,14 @@ A run with an end: an appliance, a print, a charge. Used by <!-- v:uses:glance/p
 The hero band (the hero group *beside other content* and its detail rows, centred by ink between the title line and the next line), one module under it, and the footer.
 
 - **Centring:** Equal gaps, 2 px tolerance, both ≥ M and ≥ the hero clearance for the numeral (*Hero group*; the pixel check's `C` rule), with the hero's ink centre on the detail rows' ink centre. Top-aligning it would leave a dead strip above the lower line.
-- **Portrait screens:** the detail rows sit under the hero group, as a centred block as wide as the hero group for the widest reading and never narrower than the detail column (*Space*). The number is centred as a whole reading (*Spacing (internal)*, *A number on a centre axis is centred as a whole reading*); on the 2.7" portrait number → icon → the text line under it have equal gaps.
+- **Portrait screens:** the detail rows sit under the hero group, as a centred block as wide as the hero group for the widest reading and never narrower than the detail column (*Space*). The number is centred as a whole reading (*Spacing (internal)*, *A number on a centre axis is centred as a whole reading*); with a forecast table, number → icon → the text line under it have equal gaps.
 
 #### Hero dashboard with forecast strips
 
-The weather page: the hour strip and the day strip under the hero band; on the 2.7" portrait the strips are a forecast table (see *Detail rows*, *Strip*, *Forecast row* and *Weather*).
+The weather page: the hour strip and the day strip under the hero band; on the <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v --> the strips are a forecast table (see *Detail rows*, *Strip*, *Forecast row* and *Weather*).
 
 - **Strips:** Strips stack bottom up from the content's bottom (or the footer's M); the last text line's ink ends there, the next strip's line follows `space.s` above the cells. Hour or day label / strip icon (`icon.stripHour`, `icon.stripDay`, fitted per layout: *Measured*; hour cells have none where the hour icon drops out) / values, drawn as in *Hour cell / Day cell*. How many cells: *Style choices* (Forecast horizon). The days start with tomorrow, since today is in the detail rows; the `start_with_today` input starts them with today (every layout with day cells or day rows has it). Not used on 1.4".
-- **Portrait screens (7.5" portrait).** Bottom up: the footer (the forecast conclusion), the day strip (<!-- v:spec:weather_75p:DAYS -->5<!-- /v --> days), the hour strip (<!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours), the detail rows, the hero group. The 2.7" portrait keeps its forecast table: strip cells there would be too narrow.
+- **Portrait screens (7.5" portrait).** Bottom up: the footer (the forecast conclusion), the day strip (<!-- v:spec:weather_75p:DAYS -->5<!-- /v --> days), the hour strip (<!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours), the detail rows, the hero group. The <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v --> keep the forecast table: strip cells there would be too narrow.
   - **The hero group stacks**, as the *Hero group* allows on portrait screens: the number, then the icon under it, a hero gap (`space.heroGap`) apart by ink. It is centred by ink between the title line and the line above the detail rows (the `C` rule, *Hero dashboard*). Its size is the largest hero rung for which the widest reading (−12° with the moon badge) passes (`lib/layout_fit.py`); the icon follows the *Hero group* rule.
   - **Detail rows** under it (*Hero dashboard*, *Portrait screens*), with M above and below the block.
   - **An alert row** becomes the first detail row and one row makes way, as on every Hero dashboard (*Override order*, which gives the 7.5" portrait's orders). The block keeps its six rows, so nothing moves when an alert or pollen appears.
@@ -1150,38 +1154,38 @@ Patterns and versions that exist as mock-ups only: no blueprint is built from th
 A page is a pattern filled with real content for one use. Each page names the pattern it uses, its layouts (● drawn by a blueprint today; ○ no blueprint yet; — not offered; the 7.09" has no tier yet), the widest reading its entity can show, and the inputs its blueprints add to the ones every blueprint has (*Blueprint mechanics*). Every live page has the same parts, in this order: the pattern it uses, **Shows**, **Tested with**, its own rules, and its inputs. A page for any entities (Single value, Value with details, Levels, Entities, History graph, Tiles, To-do list) also has **Examples** after **Tested with**: uses people have e-paper screens for, each a scenario drawn by the page's own blueprint and shown in the README. Thresholds for every page are in *Thresholds*.
 
 <!-- registry:pages -->
-| Page | Uses | Status | Widest reading | 1.4" | 2.7" L | 2.7" P | 3.5" | 4.1" | 4.26" | 7.5" L | 7.5" P | 7.09" (no tier yet) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Appliance run** | Glance with a progress bar | live | 20:00 | — | ● | — | ● | ● | ○ | ○ | ○ | ○ |
-| **Bin day** | Glance with a word | live | PLASTIC | ○ | ● | ○ | ● | ● | ○ | ○ | ○ | ○ |
-| **Calendar** | Grouped list | live | — | — | ○ | ○ | ○ | ● | ● | ○ | ○ | ○ |
-| **Claude usage** | Meters | live | — | — | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **CO2 graph** | Line chart with thresholds | live | 4000 | — | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **Departures** | Event list with line numbers | mock | — | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Doors & windows** | Glance | live | — | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Energy price (EnergyZero)** | Bar chart for prices | live | -10 ct | — | ● | — | ● | ○ | ○ | ○ | ○ | ○ |
-| **Entities** | Key-value list | live | — | — | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **Guest Wi-Fi** | Code | mock | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| **History graph** | Line chart with thresholds | live | -12.5 | — | ● | ○ | ● | ● | ○ | ○ | ○ | ○ |
-| **Levels** | Meters | live | 1240 ppm | — | ● | ○ | ● | ● | ○ | ○ | ○ | ○ |
-| **Medication** | Glance | live | 20:00 | — | ● | — | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Message board** | Note | mock | — | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Month overview** | Month | mock | — | — | ○ | — | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Next appointment** | Event list | live | 20:00 | — | ○ | ○ | ● | ● | ● | ○ | ○ | ○ |
-| **Now playing** | Note with a progress bar | mock | — | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Plant moisture** | Key-value list | live | — | — | ○ | ○ | ○ | ● | ○ | ○ | ○ | ○ |
-| **Rain forecast** | Bar chart with thresholds | live | 50 mm/h | — | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **Rain forecast (Netherlands)** | Bar chart with thresholds | live | 50 mm/h | — | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **Room sign** | Glance with a word | live | DO NOT DISTURB | ● | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **Single value** | Glance | live | -12.5 | ● | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ |
-| **Solar & battery** | Meters both ways | mock | 100% | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| **Sun & moon** | Timeline | live | 10:44am | — | ○ | — | ● | ○ | ○ | ○ | ○ | ○ |
-| **Tiles** | Tiles | live | Triggered | ● | ● | ● | ● | ● | ○ | ● | ● | ○ |
-| **To-do list** | Checklist | live | — | — | ● | ● | ● | ● | ○ | ● | ● | ○ |
-| **Value with details** | Hero dashboard with a chart or list | live | -12.5 | — | — | — | — | ● | — | ● | ● | — |
-| **Weather** | Hero dashboard with forecast strips | live | -12° | — | ● | ● | ● | ● | ● | ● | ● | ○ |
-| **Weather and calendar** | Hero dashboard with a chart or list | live | -12° | — | — | — | — | — | — | — | ● | — |
-| **Weather at a glance** | Glance with a footer | live | -12° | ● | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ |
+| Page | Uses | Status | Widest reading | 1.4" | 2.7" L | 2.7" P | 3.5" | 3.5" P | 4.1" | 4.26" | 7.5" L | 7.5" P | 7.09" (no tier yet) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Appliance run** | Glance with a progress bar | live | 20:00 | — | ● | — | ● | — | ● | ○ | ○ | ○ | ○ |
+| **Bin day** | Glance with a word | live | PLASTIC | ○ | ● | ○ | ● | ○ | ● | ○ | ○ | ○ | ○ |
+| **Calendar** | Grouped list | live | — | — | ○ | ○ | ○ | ○ | ● | ● | ○ | ○ | ○ |
+| **Claude usage** | Meters | live | — | — | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **CO2 graph** | Line chart with thresholds | live | 4000 | — | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Departures** | Event list with line numbers | mock | — | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Doors & windows** | Glance | live | — | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Energy price (EnergyZero)** | Bar chart for prices | live | -10 ct | — | ● | — | ● | — | ○ | ○ | ○ | ○ | ○ |
+| **Entities** | Key-value list | live | — | — | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Guest Wi-Fi** | Code | mock | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| **History graph** | Line chart with thresholds | live | -12.5 | — | ● | ○ | ● | ○ | ● | ○ | ○ | ○ | ○ |
+| **Levels** | Meters | live | 1240 ppm | — | ● | ○ | ● | ○ | ● | ○ | ○ | ○ | ○ |
+| **Medication** | Glance | live | 20:00 | — | ● | — | ○ | — | ○ | ○ | ○ | ○ | ○ |
+| **Message board** | Note | mock | — | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Month overview** | Month | mock | — | — | ○ | — | ○ | — | ○ | ○ | ○ | ○ | ○ |
+| **Next appointment** | Event list | live | 20:00 | — | ○ | ○ | ● | ○ | ● | ● | ○ | ○ | ○ |
+| **Now playing** | Note with a progress bar | mock | — | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Plant moisture** | Key-value list | live | — | — | ○ | ○ | ○ | ○ | ● | ○ | ○ | ○ | ○ |
+| **Rain forecast** | Bar chart with thresholds | live | 50 mm/h | — | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Rain forecast (Netherlands)** | Bar chart with thresholds | live | 50 mm/h | — | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Room sign** | Glance with a word | live | DO NOT DISTURB | ● | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Single value** | Glance | live | -12.5 | ● | ● | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Solar & battery** | Meters both ways | mock | 100% | — | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| **Sun & moon** | Timeline | live | 10:44am | — | ○ | — | ● | — | ○ | ○ | ○ | ○ | ○ |
+| **Tiles** | Tiles | live | Triggered | ● | ● | ● | ● | ○ | ● | ○ | ● | ● | ○ |
+| **To-do list** | Checklist | live | — | — | ● | ● | ● | ○ | ● | ○ | ● | ● | ○ |
+| **Value with details** | Hero dashboard with a chart or list | live | -12.5 | — | — | — | — | — | ● | — | ● | ● | — |
+| **Weather** | Hero dashboard with forecast strips | live | -12° | — | ● | ● | ● | ● | ● | ● | ● | ● | ○ |
+| **Weather and calendar** | Hero dashboard with a chart or list | live | -12° | — | — | — | — | — | — | — | — | ● | — |
+| **Weather at a glance** | Glance with a footer | live | -12° | ● | ○ | ○ | ● | ○ | ○ | ○ | ○ | ○ | ○ |
 <!-- /registry:pages -->
 
 **Rules for every page:**
@@ -1762,24 +1766,24 @@ A *Hero dashboard with a chart or list*: the weather's hero band over the calend
 
 Two pages with the same content: Weather at a glance, on the 1.4" and the 3.5", and Weather, the Hero dashboard *with forecast strips*, from the 2.7" to the 7.5", landscape and portrait.
 
-- **Shows:** the current temperature as the hero, with the condition icon (and the moon badge, day and night: *When to use an icon*); on the Hero dashboard the detail rows (today's rain, wind, high/low; humidity, pressure, sunrise and sunset where there is room; the pollen row), the hour strip, and the day strip where the screen has one (*Style choices*, Forecast horizon; a forecast table on the 2.7" portrait); on the Glance today's high/low as the Glance secondary and the footer (*Glance with a footer*; *Override order*, Footer).
+- **Shows:** the current temperature as the hero, with the condition icon (and the moon badge, day and night: *When to use an icon*); on the Hero dashboard the detail rows (today's rain, wind, high/low; humidity, pressure, sunrise and sunset where there is room; the pollen row), the hour strip, and the day strip where the screen has one (*Style choices*, Forecast horizon; a forecast table on the <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v -->); on the Glance today's high/low as the Glance secondary and the footer (*Glance with a footer*; *Override order*, Footer).
 - **Tested with:** −12° (the widest reading), a negative temperature with the moon badge, an official warning (KNMI code orange), a current condition alert, pollen at 0 and high, stale data, no data (the error block), a black/white panel, a 4-gray panel, 12-hour English, a long title.
-- **Detail rows:** On 800 × 480 the labels are written out (`PRESSURE`, `HUMIDITY`, `SUNRISE`, `SUNSET`; the `*_l` keys in `ds_wtxt`), and pressure carries its unit (`1012 hPa`, from the weather entity's `pressure_unit`). Next to a weather hero, as the *Detail rows* module (flagged: `CODE YELLOW … FOG`, `NOW … THUNDERSTORM`). Order: **today's rain, wind**, then humidity / pressure / sunrise / sunset, **high/low**, then the pollen row last (high/low beats humidity: the 7.5" shows rain, wind, pressure, sunrise, sunset, max/min). Which row makes way for the alert row or the pollen row: *Override order*. The 2.7" portrait has room for one text line under its icon: high/low · today's rain, or wind with the *Rain or wind* input (*Override order*).
+- **Detail rows:** On 800 × 480 the labels are written out (`PRESSURE`, `HUMIDITY`, `SUNRISE`, `SUNSET`; the `*_l` keys in `ds_wtxt`), and pressure carries its unit (`1012 hPa`, from the weather entity's `pressure_unit`). Next to a weather hero, as the *Detail rows* module (flagged: `CODE YELLOW … FOG`, `NOW … THUNDERSTORM`). Order: **today's rain, wind**, then humidity / pressure / sunrise / sunset, **high/low**, then the pollen row last (high/low beats humidity: the 7.5" shows rain, wind, pressure, sunrise, sunset, max/min). Which row makes way for the alert row or the pollen row: *Override order*. A layout with a forecast table has room for one text line under its icon: high/low · today's rain, or wind with the *Rain or wind* input (*Override order*).
 - **Sunrise and sunset** are detail rows, labelled with words (`SUNRISE` / `SUNSET`).
 
 #### Pollen
 
-Pollen is information you act on (taking allergy medication), so it **has priority** and is never moved by other content: **the pollen row**, the last detail row on every Hero dashboard; a block above the footer (2.7" portrait); and on Glance, which has no rows, the right of the footer whenever it is above zero and nothing is flagged, alone where the conclusion doesn't fit beside it (flagged pollen joins the *Override order*). It is footer material nowhere else. **Every weather layout has the pollen inputs.** It shows **the type and the count, nothing else**: no level graphic. The level only decides the fill: plain text below warning, a warning chip at the sensor's *high*, a severe chip at *very high*; with count inputs, a warning chip from the warning count and a severe chip from the severe count (*Weather thresholds*). In the pollen row the type is the label and the count the value (`BIRCH … 96 ppm`); flagged, it is one chip spanning both, like any detail row. The detail column is wide enough for a 3-digit count (*Space*); a 4-digit count cuts the type short, as any label gives way to its value (*A label never overlaps its value*). On the 2.7" portrait it is one row (type, count), without an icon. At level 0 the pollen row is left out and the row that made way for it is back; on the 2.7" portrait one more day row takes its place (*fill before you float*).
+Pollen is information you act on (taking allergy medication), so it **has priority** and is never moved by other content: **the pollen row**, the last detail row on every Hero dashboard; a block above the footer (with a forecast table); and on Glance, which has no rows, the right of the footer whenever it is above zero and nothing is flagged, alone where the conclusion doesn't fit beside it (flagged pollen joins the *Override order*). It is footer material nowhere else. **Every weather layout has the pollen inputs.** It shows **the type and the count, nothing else**: no level graphic. The level only decides the fill: plain text below warning, a warning chip at the sensor's *high*, a severe chip at *very high*; with count inputs, a warning chip from the warning count and a severe chip from the severe count (*Weather thresholds*). In the pollen row the type is the label and the count the value (`BIRCH … 96 ppm`); flagged, it is one chip spanning both, like any detail row. The detail column is wide enough for a 3-digit count (*Space*); a 4-digit count cuts the type short, as any label gives way to its value (*A label never overlaps its value*). In a forecast table it is one row (type, count), without an icon. At level 0 the pollen row is left out and the row that made way for it is back; in a forecast table one more day row takes its place (*fill before you float*).
 
 #### Weather thresholds
 
 - **Pollen uses the sensor's own level** (Kleenex reports low / moderate / high / very high per type). A count in the pollen inputs overrides it, for sensors without levels.
 - **Conditions never put a chip on the icon** (a fill around an icon outweighs the number and is a chip without text). Instead:
   - **Hours and days:** the cell's label (`15:00`, `MON`) becomes the chip; the icon below it stays plain.
-  - **Current condition:** named in a chip in the **alert row** (`NOW` + `THUNDERSTORM` as the first detail row in the Hero dashboard; the footer chip on Glance and the 2.7" portrait, where it competes with pollen, rain and wind and wins a tie). Names come from `ds_wtxt.cond` (15 conditions, 8 languages).
+  - **Current condition:** named in a chip in the **alert row** (`NOW` + `THUNDERSTORM` as the first detail row in the Hero dashboard; the footer chip on Glance and with a forecast table, where it competes with pollen, rain and wind and wins a tie). Names come from `ds_wtxt.cond` (15 conditions, 8 languages).
   - **The alert row holds one thing:** an official warning if there is one, else the current condition at warning or severe level.
-- **Official weather warnings** (KNMI, Meteoalarm) come in through two optional inputs on every weather blueprint: a level sensor (yellow / minor / moderate = warning; orange, red / severe / extreme = severe) and a text sensor for the warning's subject (`Thunderstorm`). **The subject** is the alert's weather condition when it sends one (KNMI: `condition: fog` → `FOG`, from `ds_wtxt.cond`), else its title / event / headline. A subject shows **whole or not at all**: no word cutting (it can leave just an adjective, `DENSE`) and no ellipsis. Where the subject doesn't fit, the code alone carries the chip (`CODE ORANGE`); in a footer chip the subject alone comes first when the pair doesn't fit (`FOG`). Every other flagged row (`DCHIP`) follows *A label never overlaps its value*. A warning beats every other alert: the footer chip on Glance and the 2.7" portrait (`CODE ORANGE THUNDERSTORM`, or only the subject where that doesn't fit, else the code) and the first detail row in the Hero dashboard (`CODE ORANGE` and the subject as one row chip; *Override order*). The condition icon never changes.
-- Where a value is shown, its chip follows the threshold: hero temperature, hour and day cells (temperature, rain; the label for the condition), detail rows, the footer. **Today's high/low** (`hilo_k`) takes the same level as today's day forecast, wherever it shows: the MAX/MIN row, the Glance secondary, the 2.7" portrait text line under the icon, the day cell.
+- **Official weather warnings** (KNMI, Meteoalarm) come in through two optional inputs on every weather blueprint: a level sensor (yellow / minor / moderate = warning; orange, red / severe / extreme = severe) and a text sensor for the warning's subject (`Thunderstorm`). **The subject** is the alert's weather condition when it sends one (KNMI: `condition: fog` → `FOG`, from `ds_wtxt.cond`), else its title / event / headline. A subject shows **whole or not at all**: no word cutting (it can leave just an adjective, `DENSE`) and no ellipsis. Where the subject doesn't fit, the code alone carries the chip (`CODE ORANGE`); in a footer chip the subject alone comes first when the pair doesn't fit (`FOG`). Every other flagged row (`DCHIP`) follows *A label never overlaps its value*. A warning beats every other alert: the footer chip on Glance and with a forecast table (`CODE ORANGE THUNDERSTORM`, or only the subject where that doesn't fit, else the code) and the first detail row in the Hero dashboard (`CODE ORANGE` and the subject as one row chip; *Override order*). The condition icon never changes.
+- Where a value is shown, its chip follows the threshold: hero temperature, hour and day cells (temperature, rain; the label for the condition), detail rows, the footer. **Today's high/low** (`hilo_k`) takes the same level as today's day forecast, wherever it shows: the MAX/MIN row, the Glance secondary, the text line under the icon with a forecast table, the day cell.
 - **Conditions are kinds of weather, not measurements.** Only conditions that are a risk by themselves warn by default. Fog, snow and wind are flagged through the temperature and wind thresholds and official warnings (KNMI issues code yellow for dense fog and slippery roads), so they get no chip of their own.
 
 #### Override order
@@ -1792,13 +1796,13 @@ One order everywhere a single place has to choose (the `PICK` macro):
 Where it applies:
 
 - **Glance secondary:** Weather at a glance: today's high/low, always; flagged, it is the chip (*Glance with a footer*).
-- **2.7" portrait, the text line under the icon:** high/low · today's rain (or wind), always (`13°/6° · 2.6mm`). Flagged high/low is the chip (`MAX/MIN 11°/3°`) and rain follows only if it fits. No other chip takes this line: an alert goes to the footer.
+- **With a forecast table, the text line under the icon:** high/low · today's rain (or wind), always (`13°/6° · 2.6mm`). Flagged high/low is the chip (`MAX/MIN 11°/3°`) and rain follows only if it fits. No other chip takes this line: an alert goes to the footer.
 - **Detail rows (Hero dashboard):** the alert row (official warning, else the current condition) becomes the first row, and the pollen row (pollen above 0) the last. Each takes a row's place so the block keeps its size, and **a row with a chip makes way last**. Each layout names a make-way order for the alert row and one for the pollen row. The alert row chooses first: the first unflagged row still shown in its order makes way, else the first warning-level one, else the first in the order. Then the pollen row chooses the same way. One rule for every layout (`DROWS`):
   - 7.5" (landscape and portrait, and *Weather and calendar*), 4.26": alert row and pollen row: <!-- v:order:_wx -->pressure, wind, high/low<!-- /v -->. Sunrise and sunset never make way.
   - 3.5": both: <!-- v:order:weather_35 -->humidity, wind, high/low, rain<!-- /v -->.
   - 4.1": both: <!-- v:order:weather_41 -->humidity, wind, rain<!-- /v -->.
   - 2.7" landscape: both: <!-- v:order:weather_27l -->wind, high/low, rain<!-- /v -->.
-- **Footer:** keeps its conclusion; it becomes the chip when the rain it is about is flagged (the most severe of today's total and the forecast hours; never when the whole forecast is dry). Alerts never move to the footer: you read a screen from the top, and not every layout has one. **The exception is a layout without detail rows** (Weather at a glance, the 2.7" portrait): there the footer is the alert's place, so the alert never takes a value's. The picked item is the footer chip and goes before the conclusion and its rain chip; high/low is left out of the pick (it is flagged on its own line), and on the 2.7" portrait pollen too (it has its row). An official warning follows *Weather thresholds* (whole or not at all: `CODE ORANGE THUNDERSTORM`, else `THUNDERSTORM`, else `CODE ORANGE`). With no alert: the conclusion where it fits whole (`RAIN UNTIL 17:00`), and on Glance pollen at the right (`BIRCH 96 ppm`, *Pollen*).
+- **Footer:** keeps its conclusion; it becomes the chip when the rain it is about is flagged (the most severe of today's total and the forecast hours; never when the whole forecast is dry). Alerts never move to the footer: you read a screen from the top, and not every layout has one. **The exception is a layout without detail rows** (Weather at a glance, the layouts with a forecast table): there the footer is the alert's place, so the alert never takes a value's. The picked item is the footer chip and goes before the conclusion and its rain chip; high/low is left out of the pick (it is flagged on its own line), and with a forecast table pollen too (it has its row). An official warning follows *Weather thresholds* (whole or not at all: `CODE ORANGE THUNDERSTORM`, else `THUNDERSTORM`, else `CODE ORANGE`). With no alert: the conclusion where it fits whole (`RAIN UNTIL 17:00`), and on Glance pollen at the right (`BIRCH 96 ppm`, *Pollen*).
 - **Title row:** the stale chip replaces the stamp. **Error state:** replaces everything below the title.
 
 #### Weather inputs
@@ -1821,6 +1825,7 @@ Where it applies:
 |---|---|
 | every screen | `weather_entity`, `current_temp_sensor`, `pollen_sensor`, `moon_phase_sensor`, `weather_warning_sensor`, `weather_warning_text_sensor`, `pollen_type`, `flag_temp_low`, `warning_temp_low`, `severe_temp_low`, `flag_temp_high`, `warning_temp_high`, `severe_temp_high`, `flag_wind_high`, `warning_wind_high`, `severe_wind_high`, `flag_rain_hour`, `warning_rain_hour`, `severe_rain_hour`, `flag_rain_day`, `warning_rain_day`, `severe_rain_day`, `flag_pollen_high`, `warning_pollen_high`, `severe_pollen_high`, `warning_conditions`, `severe_conditions` |
 | 2.7" P | also `wind_or_precipitation`, `start_with_today` |
+| 3.5" P | also `wind_or_precipitation`, `start_with_today` |
 | 4.1" | also `start_with_today` |
 | 4.26" | also `start_with_today`, `location_string` |
 | 7.5" L | also `start_with_today`, `location_string` |
@@ -1833,6 +1838,7 @@ Where it applies:
 | 2.7" L | 72 px | 64 px | 4 / — | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 28 |
 | 2.7" P | 72 px | 64 px | — | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 33 |
 | 3.5" | 64 px | 56 px | 4 / — | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 23 |
+| 3.5" P | 88 px | 72 px | — | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 33 |
 | 4.1" | 80 px | 64 px | 4 / 5 | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 30 |
 | 4.26" | 160 px | 136 px | 6 / 5 | normal, widest, warning, severe, gray, title, stale, error, unavailable, alert, pollen 0, pollen widest | colour, empty | 35 |
 | 7.5" L | 160 px | 136 px | 6 / 5 | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 33 |
@@ -1860,17 +1866,18 @@ What every blueprint does the same way; where it can, through a shared part that
 - **Texts:** every blueprint's strings live in `ep_i18n.jinja`, written from the page definitions (per page, `EP_TXT['<page>']`, which the blueprint's `language_map` reads; the weekday and month lists once, in `pages/_shared.yaml`) and `wx_txt.yaml` (the weather words, `ds_wtxt`), keyed by the 8 language codes, holding weekday/month names and every user-facing string (including the empty, error and stale strings). Paired with separate `weekday_short_map` / `months_short_map` dicts, which read `EP_DAYS_SHORT` / `EP_MONTHS_SHORT`. The update stamp uses weekday + time (`SU 17:58`); dates in content use `SU 8 NOV`. Don't fold them into `language_map`.
 - **One set.** A release gives its templates and its blueprints the same set id: a short hash of the four templates as built, so it changes when the templates change and only then (`lib/set_id.py`). Every blueprint hands its id to the drawing, and the templates compare it with theirs. When they differ, or the blueprint has none, the templates draw the title row and the error block and nothing else: the message (`UPDATE TEMPLATES AND BLUEPRINT`, translated) and, on new lines under it, the two ids (`BLUEPRINT hjnenx · TEMPLATES udrrap` on one line where that fits, else one each; a blueprint without an id shows `—`), the lines centred as one block in the title's type. Templates from before this rule can't tell a newer blueprint apart, and missing templates still fail with `TemplateNotFound`: nothing can draw then.
 - **Shared parts:** the texts, the stale test (`ds_stale`), the drawing step, the button flash and the description's template note are written once and put into every blueprint by the build (the text maps by `lib/shared.py`, the others by the generator from `pages/_shared.yaml`); `lib/shared.py --lint` fails a blueprint whose copy differs.
+- **The drawing step:** every drawing step is an `opendisplay.drawcustom` call on the blueprint's `displays` input, with a white background, dithering off (`dither: none`), the `rotate` input and no tone compression (`tone_compression: 0`). The value is always sent, never left to the integration: left out, integration 3.2.0 asks for automatic tone compression, which the image library it installs today refuses, and no draw reaches a panel.
 - **Button feedback (LED flash):** every blueprint with a trigger input, and Medication, confirms a press of an `event.*` button by flashing the device the button belongs to; flash before the ~30 s redraw, using `opendisplay.activate_led` with `continue_on_error: true`, inputs `led_color` (default green) and `led_flash_delay` (default <!-- v:shared:led_flash_delay -->500 ms<!-- /v -->), `flash_count1: 2`, `brightness: 16`.
   - Flash only the device of the pressed button, and only when `trigger.entity_id` is an `event.*` entity belonging to a device: a button on a device that isn't an e-paper panel gets the call, which fails and is ignored (`continue_on_error`), so nothing flashes and the redraw goes on. On Medication only the press flashes: its deadline triggers also carry the entity that changed.
   - Accept both `button_down` and `button_up`: a sleeping device can deliver either half.
   - Use `mode: single` + `max_exceeded: silent`. A blueprint that redraws on a change (Doors & windows, Appliance run) is `mode: queued` instead, so a second change during a redraw isn't lost.
 - **Board ≠ panel.** On Solum ESLs the button comes with the Pro board, which exists in 1.4", 2.7", 3.5" and 4.1". "Has a button" says nothing about size. The board type and the button entity both come from the firmware configuration too: a Core ESL configured as Pro gets a button entity in Home Assistant without having a button.
 - **Names.** Labels never read the `friendly_name` attribute (deprecated from Home Assistant 2026.11). A label falls back to the part it needs: `device_name()` for things named by their own Home Assistant device (plants), `entity_name()` for a sensor on a shared device (usage bars, entity rows), then the other one, then the entity ID. `entity_name()` is empty for a device's main entity.
-- **Names and files.** A blueprint is named after its page and its screen: `E-paper <Page> <size>"`, with `landscape` or `portrait` for a screen that has both (`E-paper Weather 2.7" landscape`). Its file is `epaper-blueprint-<size>-<page>[-landscape|-portrait].yaml`, the page's name in lowercase with hyphens (`epaper-blueprint-2.7-weather-landscape.yaml`). Both are generated (`lib/layouts.py`), never typed: the page's name and the screen's name come from the registry, the screens a page is drawn on from its page definition (`layouts`); a layout's public name in the templates is its key (`weather_27l`).
+- **Names and files.** A blueprint is named after its page and its screen: `E-paper <Page> <size>"`, with `landscape` or `portrait` where the screen's name gives its orientation (`E-paper Weather 2.7" landscape`, from `2.7" L`; screen names: *Panel tiers*). Its file is `epaper-blueprint-<size>-<page>[-landscape|-portrait].yaml`, the page's name in lowercase with hyphens (`epaper-blueprint-2.7-weather-landscape.yaml`). Both are generated (`lib/layouts.py`), never typed: the page's name and the screen's name come from the registry, the screens a page is drawn on from its page definition (`layouts`); a layout's public name in the templates is its key (`weather_27l`).
 - **Firmware sizes.** Tiers are keyed by pixels and pitch (see *Tiers*); the blueprint files keep the size the screen is known by (`registry.yaml` `screen_names`: `epaper-blueprint-1.4-…`, `-2.7-`, `-3.5-`, `-4.1-`, `-4.26-`, `-7.5-`). That is the size the device's firmware reports, except where *Tiers* notes another. The firmware size matches the panel's active area (*Tiers*; the 2.7" is often sold as 2.9"). Check the firmware's pixel size against the real panel before trusting it: a test image with labelled edge lines settles it. A 168×384 panel configured as 184×384 silently loses 16 px on one long edge (at `rotate: 270`, the top of a landscape layout).
 - **Moon phase sensor:** expose an optional `moon_phase_sensor` input. When it is blank, fall back to `(integration_entities('moon') | first) | default('notfound')`. Never hardcode `sensor.moon_phase`.
 - **Payload as a list:** macros append element dicts to `ns.el` (`{% set ns.el = ns.el + [{...}] %}`) and the payload is the list itself, so conditional elements can never leave stray commas.
-- **Background:** `white`.
+- **No template warnings:** a blueprint's templates never test, print or loop over a value that isn't there: an input that wasn't passed, or a setting a macro takes as optional. An optional value is read with its fallback (`.get(…)`, `| default(…)`). Home Assistant logs a warning each time a template uses an undefined value that way, and a page redraws every few minutes.
 - **Font files, not a font input.** In drawcustom, weight is a separate file. A blueprint needs at most the seven files in *Type tokens*. The size is fixed by the tier, so the filenames are tokens (`font.*`, `EP_FONT` in `ep_tokens.jinja`), never inputs. Components pick a font through the `type.*` roles; 12 and 16 are always Bold (*Physical size minimums*), so the kit's short names `f12`/`f12b` and `f16`/`f16b` point to the same file.
   - The only font input is an optional `font_dir` (default empty, meaning drawcustom's own font folder).
   - Bold is never faked with a stroke or offset: it's always the Bold file.
@@ -1904,12 +1911,14 @@ Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"
 15. Value with details: the unit after a flagged number (it starts past the chip) and the number at its fitted size on the 4.1" beside three detail rows.
 16. Rain forecast: the hourly forecast of real weather entities (one whose forecast starts at the next hour leaves the first bar dry; one that reports rain in inches is read as mm).
 17. Energy price (EnergyZero): not yet run against a real EnergyZero entry. To prove there: the price arrives in euros per kWh, an hour's start is read as the right hour of the day, and the day the clock changes (23 or 25 hours).
-18. Weather at a glance and Weather on the 2.7" portrait, on a panel without a warning colour: the outlined footer chip under an outlined high/low chip and an outlined hero (three outlines on the 1.4"), and under the outlined pollen row on the 2.7" portrait, where touching outlines join into one box.
+18. Weather at a glance and Weather with a forecast table, on a panel without a warning colour: the outlined footer chip under an outlined high/low chip and an outlined hero (three outlines on the 1.4"), and under the outlined pollen row in a forecast table, where touching outlines join into one box.
 19. To-do list: not yet run against a real `todo` entity. To prove there: `todo.get_items` gives the open and the done items, and `due` as a date or as a date and time.
 20. Bin day: a word in Space Grotesk Bold capitals at hero size reads as well as the numerals do; and the date sensors of real waste-collection integrations (the form of their state, how often they report).
 21. Room sign: a flagged status as a filled block (red; yellow; black on a black/white panel; mid or dark grey with white text on a grey panel) or as an outlined block (a warning on a panel without a warning colour) refreshes cleanly and reads from where the device hangs; an accent above a flagged word's fill leaves an acceptable gap in the title line; a status on two lines at the smallest hero size on the 1.4" (`IN A CALL`) still reads, and a longer one is cut there.
 22. Appliance run: not yet run against real appliances. To prove there: the status states and the finish-time or time-left sensors of common integrations (Home Connect, Miele, LG, SmartThings) and how often they report; how many redraws a run takes (status, end time, every tenth); the bar, at the height of the caps of `type.secondary`, reads from across the room.
 23. Medication on two 2.7" panels (*Medication*, *Several panels, one log*): a press of either button redraws both, only the pressed button's device flashes, and an overdue redraw flashes none; Home Assistant refuses to save the blueprint with an empty *Buttons* list; with every button offline (or after a restart before a button reports) the panels keep their last image (*Medication*, *No press, no redraw*).
+24. Weather on the 3.5" portrait: the 3.5" panel held portrait draws upright with the blueprint's default rotation and reads from where it hangs, the hero at its fitted size and the forecast table at the 3.5"'s pixel pitch.
+25. The drawing step's `tone_compression: 0`: with integration 3.2.0 and the image library it installs since December 2026, a draw reaches the panel again, and the colours on each panel kind are as before.
 
 ## Open items
 
@@ -1992,7 +2001,7 @@ Every named part of the design system, with its kind (`—` when it is a region,
 | **Panel** | vocabulary | — | see *Vocabulary* |
 | **Pattern** | vocabulary | — | see *Vocabulary* |
 | **plot** | — | Chart | the area the bars or the series are drawn in (not: plot area) |
-| **pollen row** | component | Detail rows | the weather's last detail row while pollen is above 0: type and count (a forecast row on the 2.7" portrait) (not: pollen slot) |
+| **pollen row** | component | Detail rows | the weather's last detail row while pollen is above 0: type and count (a forecast row in a forecast table) (not: pollen slot) |
 | **Progress bar** | component | — | see *Components* (not: usage bar) |
 | **QR code** | component | — | see *Components* |
 | **row chip** | component | Chip | one chip spanning the label and the value of a row |

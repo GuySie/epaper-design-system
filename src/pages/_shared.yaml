@@ -186,6 +186,7 @@ screens:
   27l: 2.7" (384 x 168) devices held landscape. Black and white, or with red, yellow or both.
   27p: 2.7" (168 x 384) devices held portrait. Black and white, or with red, yellow or both.
   '35': 3.5" (384 x 184) devices. Black and white, or with red, yellow or both.
+  35p: 3.5" (184 x 384) devices held portrait. Black and white, or with red, yellow or both.
   '41': 4.1" (400 x 300) devices. Black and white, or with red, yellow or both.
   '426': The Seeed OpenDisplay 4.26" kit (800 x 480, 92.8 x 55.68 mm).
   '75': 7.5" (800 x 480) devices. Black and white, grayscale, or with red, yellow or both.
@@ -603,6 +604,9 @@ screen_facts:
     native: This panel is natively portrait (168 x 384)
   '35':
     size: 3.5" (384 x 184)
+    native: This panel is natively portrait (184 x 384)
+  35p:
+    size: 3.5" (184 x 384)
     native: This panel is natively portrait (184 x 384)
   '41':
     size: 4.1" (400 x 300)
@@ -1029,6 +1033,20 @@ groups:
       all_day_prefix: 'Heldag: '
       no_events: Inga händelser
       no_calendars: Ingen kalender vald
+  weather_port_line:
+  - name: wind_or_precipitation
+    section: content
+    label: Rain or wind
+    help: "What follows today's high/low under the weather icon: today's rain, or the wind speed. An alert, a strong wind included, is shown in the footer."
+    selector:
+      select:
+        options:
+        - label: Today's rain
+          value: precipitation
+        - label: Wind speed
+          value: windspeed
+    default: precipitation
+    after: pollen_type
   weather_forecast_entity:
   - forecast_entity: |-
       {% if weather_entity and states(weather_entity) not in ['unknown', 'unavailable'] %}
