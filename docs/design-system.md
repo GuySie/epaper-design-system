@@ -85,7 +85,7 @@ What a screen is, how its tokens follow from it, and the minimums it has to meet
 
 **Screens without a tier yet.** The generator has their tokens; a tier is added when a layout is made for one.
 
-- 7.09" ODA08AB0 (`1200x1600-0.09`): a Seeed EE02 board with a Spectra 6 panel, 108 × 144 mm. Generator: padding <!-- v:dv:1200x1600x108x144:space.pad -->60<!-- /v -->, data <!-- v:dv:1200x1600x108x144:type.data -->TRMNL42<!-- /v -->, labels <!-- v:dv:1200x1600x108x144:type.label -->TRMNL24<!-- /v -->, title <!-- v:dv:1200x1600x108x144:type.title -->TRMNL32<!-- /v -->, `icon.min` <!-- v:dv:1200x1600x108x144:icon.min -->40<!-- /v -->, <!-- v:dv:1200x1600x108x144:sizeClass -->large<!-- /v -->. The first screen on the 2× cuts.
+- 7.09" ODA08AB0 (`1200x1600-0.09`): a Seeed EE02 board with a Spectra 6 panel, 108 × 144 mm. Generator: padding <!-- v:dv:1200x1600x108x144:space.pad -->60<!-- /v -->, data <!-- v:dv:1200x1600x108x144:type.data -->TRMNL42<!-- /v -->, labels <!-- v:dv:1200x1600x108x144:type.label -->TRMNL32<!-- /v -->, title <!-- v:dv:1200x1600x108x144:type.title -->TRMNL42<!-- /v -->, `icon.min` <!-- v:dv:1200x1600x108x144:icon.min -->40<!-- /v -->, <!-- v:dv:1200x1600x108x144:sizeClass -->large<!-- /v -->.
 - 10.3" (`1872x1404-0.11`) and 13.3" (`1600x1200-0.17`).
 - The 7.3" panels already derive `800x480-0.20`.
 
@@ -103,7 +103,7 @@ The tokens are not tied to the devices above. A screen is described by four numb
 | *Medium* | <!-- v:dt:MEDIUM_SHORT_MM -->35<!-- /v -->–<!-- v:dt:LARGE_SHORT_MM -->80<!-- /v --> mm | <!-- v:classScreens.medium -->3.5", 4.1", 4.26"<!-- /v --> | a list item's main text line steps up to `type.primary` |
 | *Large* | above <!-- v:dt:LARGE_SHORT_MM -->80<!-- /v --> mm | <!-- v:classScreens.large -->7.5"<!-- /v --> (and the 7.09", 10.3", 13.3" when they join) | `type.primary`, and the steps up (*Step up (large screens)*) |
 
-**Two things** are computed for a new screen here: floors and steps up. The *Token register* lists every token with its kind; derived and measured tokens follow from these, and style choices are copied unchanged.
+**Three things** are computed for a new screen here: floors, steps up, and whether it is a dense screen. The *Token register* lists every token with its kind; derived and measured tokens follow from these, and style choices are copied unchanged.
 
 1. **Floors**, derived from the pitch alone: the rules in *Floors and their thresholds*, and they are exact.
 
@@ -113,13 +113,15 @@ The tokens are not tied to the devices above. A screen is described by four numb
    - **Size class:** a *large* screen steps up (*Step up (large screens)*; that is why the 7.5" uses TRMNL21 where the floor is TRMNL16).
    - **Fill before you float** (*Spacing (internal)*, *Fill before you float*): heroes and icons take the largest size from their list that still fits the layout's space (so a hero on its own usually sits well above its floor, and stays at the floor where one rung up an ordinary reading would lose its icon: each layout's hero is in *Physical size minimums*).
 
-   Beyond TRMNL21 the next steps are the exact 2× cuts (24, 32, 42 px), which stay pixel-exact (see *Typography*); a native cut just under a floor is used instead of a 2× cut (*Style choices*, Native cut tolerance; the 4.1" keeps TRMNL16: TRMNL12's <!-- v:mm:400x300-0.21:12:x:2 -->1.26<!-- /v --> mm doesn't count). The 4.26" (0.116 mm per pixel) is the case that set it: TRMNL21's x-height is 1.28 mm there, and on the device it reads clearly better than TRMNL24 at 1.39 mm, so its data is TRMNL21. No tier uses a 2× cut today; the 7.09" and the 10.3" will (TRMNL21's x-height is 0.99 mm and 1.23 mm there).
+   Beyond TRMNL21 the next steps are the exact 2× cuts (24, 32, 42 px), which stay pixel-exact (see *Typography*).
+
+3. **Dense screens take the 2× cuts.** Where TRMNL21's x-height is under the `type.data` floor, no native cut is large enough to read, so the screen takes the 2× cuts from the first: its labels are at least TRMNL24, its data at least TRMNL32, and an item's main line is TRMNL42 (`type.primary`, one step above the data); a large screen then steps up as any other. The 4.26" (0.116 mm per pixel) is the case: TRMNL21's x-height is 1.28 mm there, and on the device, beside the 4.1", that was too small to read. Its type is then about the physical size of the 4.1"'s, so its layouts hold about what a screen of half its pixels would. The 7.09" and the 10.3" are dense too (TRMNL21's x-height is 0.99 mm and 1.23 mm there).
 
 **The generator.** `lib/derive_tokens.py W H Wmm Hmm` applies these rules and the register's style choices and prints a screen's tokens. It also names the screen's tier: an existing one when the tokens are equal, otherwise the key a new tier would get. **No tier token is written by hand.** `lib/gen_tokens.py` writes every tier in `ep_tokens.jinja` (`EP_TIER`) in each release: floors, derived tokens and steps up from the tier's panel facts (pixels and active area, in `lib/derive_tokens.py`), the pitch from the panel facts (mm per pixel, to 0.001; the tier key rounds it only to name the tier), and the measured tokens from the fits (*Token register*, *Measured*). A tier is added by its panel facts alone.
 
 **A line without a width is drawn at `line.base`.** Every line drawn without an explicit width is drawn at `line.base`; a 1 px stroke (the paper gap, the two strokes of a data line) says so.
 
-**Same pixels, same spec.** A layout's spec draws it in pixels, so the layout for a screen with the same canvas reuses it with its own tokens: the 4.26" weather layout is the 7.5" spec. A spec that takes all of its geometry from the tokens also works on another canvas: the 4.26" Calendar and Next appointment layouts are the 4.1" specs, and the 3.5" portrait Weather layout is the 2.7" portrait spec. Literal sizes in a shared spec must come from tokens (lines at `line.base`, Regular lines in the regular cut of `type.primary`), or the denser screen inherits values below its floors.
+**Same pixels, same spec.** A layout's spec draws it in pixels, so a screen with the same canvas and the same type sizes can reuse it with its own tokens (none does today: the 4.26" has the 7.5"'s canvas, but is a dense screen with larger type and a Weather layout of its own). A spec that takes all of its geometry from the tokens also works on another canvas: the 4.26" Calendar and Next appointment layouts are the 4.1" specs, and the 3.5" portrait Weather layout is the 2.7" portrait spec. Literal sizes in a shared spec must come from tokens (lines at `line.base`, Regular lines in the regular cut of `type.primary`), or the denser screen inherits values below its floors.
 
 **What still needs design per screen: the layout.** Tokens give every size; which modules a screen shows, and where, depends on its shape (square, landscape, portrait) and its row budget. A new screen of an existing shape reuses that shape's specs (*Same pixels, same spec*); a new shape needs specs of its own.
 
@@ -138,7 +140,7 @@ Sizes per screen are in the generated tables (*Space*, *Type tokens*, *Icon toke
 | 3.5" | 384×184 | 0.207 mm | 24 (22) | 6 (6) | 39 | 19 |
 | 3.5" P | 184×384 | 0.207 mm | 24 (22) | 14 (15) | 17 | — |
 | 4.1" | 400×300 | 0.21 mm | 24 (22) | 10 (11) | 39 | 18 |
-| 4.26" | 800×480 | 0.116 mm | 34 (31) | 11 (13) | 55 | 26 |
+| 4.26" | 800×480 | 0.116 mm | 47 (43) | 8 (9) | 40 | 19 |
 | 7.5" L | 800×480 | 0.204 mm | 34 (31) | 11 (13) | 55 | 26 |
 | 7.5" P | 480×800 | 0.204 mm | 34 (31) | 21 (23) | 32 | 15 |
 <!-- /registry:tier-budget -->
@@ -175,9 +177,9 @@ What each font measures on each tier (x-height / cap height):
 <!-- registry:tier-fonts -->
 | Font (x / cap px) | 1.4" (0.13 mm) | 2.7" (0.167 mm) | 3.5" (0.207 mm) | 4.1" (0.21 mm) | 4.26" (0.116 mm) | 7.5" (0.204 mm) |
 |---|---|---|---|---|---|---|
-| TRMNL12 (6 / 8) | 0.78 / 1.04 mm ✕ | 1.00 / 1.34 mm labels in capitals | 1.24 / 1.66 mm labels | 1.26 / 1.68 mm labels | 0.70 / 0.93 mm ✕ | 1.22 / 1.63 mm labels |
-| TRMNL16 (8 / 11) | 1.04 / 1.43 mm labels | 1.34 / 1.84 mm data | 1.66 / 2.28 mm data | 1.68 / 2.31 mm data | 0.93 / 1.28 mm ✕ | 1.63 / 2.24 mm data |
-| TRMNL21 (11 / 15) | 1.43 / 1.95 mm data | 1.84 / 2.51 mm data | 2.28 / 3.10 mm data | 2.31 / 3.15 mm data | 1.28 / 1.74 mm data (native tolerance) | 2.24 / 3.06 mm data |
+| TRMNL12 (6 / 8) | 0.78 / 1.04 mm ✕ | 1.00 / 1.34 mm labels in capitals | 1.24 / 1.66 mm labels | 1.26 / 1.68 mm labels | 0.70 / 0.93 mm ✕; at 2× 1.39 / 1.86 mm labels | 1.22 / 1.63 mm labels |
+| TRMNL16 (8 / 11) | 1.04 / 1.43 mm labels | 1.34 / 1.84 mm data | 1.66 / 2.28 mm data | 1.68 / 2.31 mm data | 0.93 / 1.28 mm ✕; at 2× 1.86 / 2.55 mm data | 1.63 / 2.24 mm data |
+| TRMNL21 (11 / 15) | 1.43 / 1.95 mm data | 1.84 / 2.51 mm data | 2.28 / 3.10 mm data | 2.31 / 3.15 mm data | 1.28 / 1.74 mm ✕; at 2× 2.55 / 3.48 mm an item's main line | 2.24 / 3.06 mm data |
 <!-- /registry:tier-fonts -->
 
 <!-- registry:tier-hero -->
@@ -208,7 +210,7 @@ What each font measures on each tier (x-height / cap height):
 | Weather | 3.5" | beside other content | 64 px | 56 | — | 47 px | 9.7 |
 | Weather | 3.5" P | beside other content | 88 px | 72 | — | 64 px | 13.2 |
 | Weather | 4.1" | beside other content | 80 px | 64 | — / 32 | 58 px | 12.2 |
-| Weather | 4.26" | beside other content | 160 px | 136 | 32 / 40 | 117 px | 13.6 |
+| Weather | 4.26" | beside other content | 136 px | 112 | — | 98 px | 11.4 |
 | Weather | 7.5" L | beside other content | 160 px | 136 | 32 / 40 | 117 px | 23.9 |
 | Weather | 7.5" P | beside other content | 160 px | 136 | 24 / 32 | 117 px | 23.9 |
 | Weather and calendar | 7.5" P | beside other content | 152 px | 128 | — | 111 px | 22.6 |
@@ -233,7 +235,7 @@ What each font measures on each tier (x-height / cap height):
 | 7.5" | 0.20 mm ✕ | 0.41 mm | 0.41 mm | 0.61 mm |
 <!-- /registry:tier-strokes -->
 
-So **TRMNL12 and TRMNL16 text is always Bold, on every tier** (on the 4.26" neither is used: both are under the label floor). TRMNL21 may be Regular (2 px) or Bold, except on the 4.26", where only Bold clears it.
+So **TRMNL12 and TRMNL16 text is always Bold, on every tier.** TRMNL21 may be Regular (2 px) or Bold. The 2× cuts follow their native cuts (*Typography*, *Exact 2× cuts*).
 - **The one exception: units of measurement are Regular** (*Units and numbers*, *Units are drawn one font step down*).
 
 ## Tokens
@@ -269,8 +271,8 @@ Every token has one kind. The kind says where its value comes from, and so what 
 |---|---|---|
 | `space.pad` | <!-- v:pct:PAD_SHARE -->5<!-- /v --> % of the short side, ≥ threshold, even | **≥ <!-- v:dt:PAD_MIN_MM -->1.3<!-- /v --> mm**: the e-paper's frame and bezel shadow eat about a millimetre; <!-- v:pct:PAD_SHARE -->5<!-- /v --> % keeps the frame proportional on large screens |
 | `line.base` | 1 px if that is ≥ threshold, else 2 px | **≥ <!-- v:dt:RULE_MIN_MM -->0.15<!-- /v --> mm**: a thinner line breaks up at reading distance |
-| `type.data` floor | smallest TRMNL size with x-height ≥ threshold (and *Style choices*, Native cut tolerance) | **x-height ≥ <!-- v:dt:X_DATA_MM -->1.3<!-- /v --> mm** (≈ 8 pt in print, read at arm's length, ~50 cm): values are read, not recognised |
-| `type.label` floor | smallest TRMNL size with x-height ≥ threshold, with the native-cut tolerance as for `type.data` (TRMNL12 only in capitals under <!-- v:dt:X_CAPS_ONLY_MM -->1.1<!-- /v --> mm) | **x-height ≥ <!-- v:dt:X_LABEL_MM -->1.0<!-- /v --> mm** (≈ 6 pt, at arm's length; also the title and the update stamp): labels are short and predictable, so recognising them is enough |
+| `type.data` floor | smallest TRMNL size with x-height ≥ threshold (a dense screen: *Deriving tokens for any screen*, *Dense screens take the 2× cuts*) | **x-height ≥ <!-- v:dt:X_DATA_MM -->1.3<!-- /v --> mm** (≈ 8 pt in print, read at arm's length, ~50 cm): values are read, not recognised |
+| `type.label` floor | smallest TRMNL size with x-height ≥ threshold, a dense screen as for `type.data` (TRMNL12 only in capitals under <!-- v:dt:X_CAPS_ONLY_MM -->1.1<!-- /v --> mm) | **x-height ≥ <!-- v:dt:X_LABEL_MM -->1.0<!-- /v --> mm** (≈ 6 pt, at arm's length; also the title and the update stamp): labels are short and predictable, so recognising them is enough |
 | Bold or Regular cut | smallest cut with stems ≥ threshold | **`stroke.min` <!-- v:dt:STROKE_MIN_MM -->0.25<!-- /v --> mm**: print text at 8–10 pt has strokes of about 0.25–0.3 mm, and e-paper needs at least that; 1 px Regular stems (measured in *Physical size minimums*) look grey; units are the one exception (*Units and numbers*, *Units are drawn one font step down*) |
 | `icon.min` | smallest ladder icon with stroke (size ÷ 12) ≥ `stroke.min` | as above |
 | `type.heroAlone` floor | smallest hero size whose measured digit ink (`HUP + HDN + 1`) is ≥ threshold | **digits ≥ <!-- v:dt:GLANCE_DIGITS_MM -->7.5<!-- /v --> mm** (read at 1–2 m): a hero on its own is read from across the room |
@@ -323,8 +325,8 @@ A *large* screen (*Deriving tokens for any screen*) is read from further away an
 | detail column | *Space* (the detail column, `DCOLW`) |
 | time columns | widest time + `space.l` |
 | chart label margin | widest scale label + `space.s` |
-| `type.heroShared` | per layout: the hero beside other content (*Hero group*), the largest hero rung for which this layout's widest readings pass the pixel check, fitted first, with its strip icons at their smallest (no hour icon, the day icon at `icon.min`); `icon.heroShared` follows by the *Hero group* rule (*Derived*) |
-| `icon.stripHour`, `icon.stripDay` | per layout, fitted after its hero: the hour icon one ladder step below the day icon, the pair as large as every case of the layout passes; when no pair passes, the hour icon drops out and the day icon is as large as passes; never below `icon.min` |
+| `type.heroShared` | per layout: the hero beside other content (*Hero group*), the largest hero rung for which this layout's widest readings pass the pixel check (and any other reading the layout's fit lists, `lib/layout_fit.py` `FIT`: one whose digits sit off the hero band's centre at a rung the widest readings pass), fitted first, with its strip icons at their smallest (no hour icon, the day icon at `icon.min`); `icon.heroShared` follows by the *Hero group* rule (*Derived*) |
+| `icon.stripHour`, `icon.stripDay` | per layout, fitted after its hero: the hour icon one ladder step below the day icon, the pair as large as every case of the layout passes; when no pair passes, the hour icon drops out and the day icon is as large as passes; a layout with an hour strip and no day strip has its hour icon fitted alone, as large as passes; never below `icon.min` |
 | `type.heroAlone` | per layout: the hero on its own (*Hero group*), the largest hero rung for which this layout's ordinary reading passes and keeps its icon, never below the tier's floor (the exceptions: *Single value*, whose 1.4" is fitted under it and whose longer readings step below it, and a word as the hero, *Glance with a word*); `icon.heroAloneSteps` follows by the *Hero group* rule (*Derived*) |
 
 Measured tokens are fitted in the build (`lib/layout_fit.py`, run by `lib/gen_tokens.py`), **each layout on its own**, in this order: its hero, then its strip icons, so strip icons give way before the hero does (*Hero dashboard with a chart or list*, *What gives way*). So a new page never changes another page's hero, and two pages on one screen may have different hero sizes. The templates lay a layout's measured tokens over its tier's (`EP_LAYOUT` over `EP_TIER`). What each layout has: the table in *Physical size minimums*.
@@ -345,8 +347,7 @@ The same on every screen. Each one could be different; this is why it is what it
 | `space.tightMm` | <!-- v:dt:TIGHT_MM -->40<!-- /v --> mm | a canvas narrower than this (<!-- v:tightScreens -->1.4" 26 mm, 2.7" P 29 mm, 3.5" P 38 mm<!-- /v -->) attaches units to their value; physical, so a dense screen isn't judged by its pixels. Any value <!-- v:tightRange -->above 38 mm up to 62 mm<!-- /v --> gives the same result on today's screens | unit spacing |
 | `space.unitGapNone` | <!-- v:unitGapNone -->`%`, `C`, `F`, `h`, `min`, `am`, `pm`<!-- /v --> (`C`, `F` after °) | typographic convention: these symbols attach | unit spacing |
 | Warning outline | `chip.warning` (*Chips*); where it sits: *Spacing (internal)*, *Chips hang outward* | where a panel has no warning colour, outline against fill gives two strengths without a mark; outside the box, the text keeps its gap | chips, `OMERGE` |
-| Native cut tolerance | a native cut within <!-- v:dt:NATIVE_TOL_MM -->0.05<!-- /v --> mm under a type floor is used instead of the 2× cut above it; between two native cuts the floor holds exactly | a drawn glyph reads better than a doubled one; chosen on the 4.26" device | `type.data`, `type.label` on dense screens |
-| Forecast horizon | hour strip: <!-- v:spec:weather_35:HOURS -->4<!-- /v --> hours on the 3.5", 4.1" and 2.7" landscape, <!-- v:spec:weather_75:HOURS -->6<!-- /v --> hours on the 800 × 480 weather layouts, <!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours on the 7.5" portrait (hour cells as wide as the day cells, so the two strips share columns), <!-- v:spec:_wx:PORT_HOURS -->3<!-- /v --> hour rows in a forecast table; day strip: <!-- v:spec:weather_41:DAYS -->5<!-- /v --> days, up to <!-- v:spec:_wx:PORT_DAYS -->3<!-- /v --> day rows in a forecast table (as many as fit) | the next few hours and a working week are what the screen answers; more cells would shrink every value | the strip's cell width, `icon.strip*` |
+| Forecast horizon | hour strip: <!-- v:spec:weather_35:HOURS -->4<!-- /v --> hours on the 3.5", 4.1" and 2.7" landscape, <!-- v:spec:weather_75:HOURS -->6<!-- /v --> hours on the 7.5" landscape, <!-- v:spec:weather_426:HOURS -->5<!-- /v --> hours on the 4.26", <!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours on the 7.5" portrait (hour cells as wide as the day cells, so the two strips share columns), <!-- v:spec:_wx:PORT_HOURS -->3<!-- /v --> hour rows in a forecast table; day strip: <!-- v:spec:weather_41:DAYS -->5<!-- /v --> days, up to <!-- v:spec:_wx:PORT_DAYS -->3<!-- /v --> day rows in a forecast table (as many as fit) | the next few hours and a working week are what the screen answers; more cells would shrink every value | the strip's cell width, `icon.strip*` |
 | Axis ticks | CO2 chart: <!-- v:dt:TIME_TICKS -->5<!-- /v --> time ticks, evenly spaced, both ends included; rain chart: every <!-- v:spec:rain_35:TICK_EVERY -->6<!-- /v --> bars and the end | enough to place a reading in time without crowding the labels | the axis band |
 | Hero gap | hero size ÷ <!-- v:dt:HERO_GAP_DIV -->7<!-- /v --> (`space.heroGap`) | the smallest gap that still reads as one group at every hero size; the same distance keeps a numeral clear of a line | the hero group, the Glance secondary, the hero clearance, the pixel check |
 | Hero icon | glyph height at most <!-- v:dt:HERO_ICON_K -->1<!-- /v --> × the digit height beside other content, <!-- v:dt:HERO_ICON_K_ALONE -->1.2<!-- /v --> × on its own; on its own never under <!-- v:heroIconMin -->2/3<!-- /v --> of it | *Hero group* (icon from *h*, smallest icon on its own) | `icon.heroShared`, `icon.heroAloneSteps` |
@@ -362,12 +363,12 @@ The same on every screen. Each one could be different; this is why it is what it
 | `space.pad` (P) | 10 | 8 | 8 | 10 | 10 | 16 | 24 | 24 | 24 | ~5 % of the short side, ≥ 1.3 mm, even |
 | `space.m` (M) | 5 | 4 | 4 | 5 | 5 | 8 | 12 | 12 | 12 | `space.pad` ÷ 2 |
 | `space.l` (L) | 10 | 8 | 8 | 10 | 10 | 16 | 24 | 24 | 24 | `space.pad` |
-| `space.titleRow` (TH) | 17 | 16 | 16 | 16 | 16 | 16 | 23 | 22 | 22 | cap height of `type.title` + `space.s` + `line.base` |
-| `space.row` (list row) | 34 | 24 | 24 | 24 | 24 | 24 | 34 | 34 | 34 | `rowMin` + 2 × `space.s` |
-| `space.rowDense` (calendar, plant list) | 31 | 22 | 22 | 22 | 22 | 22 | 31 | 31 | 31 | `rowMin` + `space.s` + `space.xs` |
-| `space.detailRow` | 25 | 18 | 18 | 18 | 18 | 18 | 25 | 25 | 25 | `rowMin` + `space.xs`: label/value rows beside a hero |
-| `space.footer` | 23 | 16 | 16 | 16 | 16 | 16 | 23 | 22 | 22 | footer: `line.base` + `space.s` + cap height of `type.data` |
-| `space.axis` | 21 | 15 | 15 | 15 | 15 | 15 | 27 | 18 | 18 | chart axis under the baseline: `line.tick` + `space.s` + cap height of `type.label` |
+| `space.titleRow` (TH) | 17 | 16 | 16 | 16 | 16 | 16 | 26 | 22 | 22 | cap height of `type.title` + `space.s` + `line.base` |
+| `space.row` (list row) | 34 | 24 | 24 | 24 | 24 | 24 | 47 | 34 | 34 | `rowMin` + 2 × `space.s` |
+| `space.rowDense` (calendar, plant list) | 31 | 22 | 22 | 22 | 22 | 22 | 43 | 31 | 31 | `rowMin` + `space.s` + `space.xs` |
+| `space.detailRow` | 25 | 18 | 18 | 18 | 18 | 18 | 35 | 25 | 25 | `rowMin` + `space.xs`: label/value rows beside a hero |
+| `space.footer` | 23 | 16 | 16 | 16 | 16 | 16 | 32 | 22 | 22 | footer: `line.base` + `space.s` + cap height of `type.data` |
+| `space.axis` | 21 | 15 | 15 | 15 | 15 | 15 | 30 | 18 | 18 | chart axis under the baseline: `line.tick` + `space.s` + cap height of `type.label` |
 | `space.heroGap` | hero ÷ 7 | | | | | | | | | number ↔ icon, hero ↔ secondary, hero clearance |
 <!-- /registry:tier-space -->
 
@@ -455,18 +456,18 @@ Values per panel type are in *Values per panel* below. Layouts only ever name th
 <!-- registry:tier-type -->
 | Token | 1.4" `200x200-0.13` | 2.7" L `384x168-0.17` | 2.7" P `168x384-0.17` | 3.5" `384x184-0.21` | 3.5" P `184x384-0.21` | 4.1" `400x300-0.21` | 4.26" `800x480-0.12` | 7.5" L `800x480-0.20` | 7.5" P `480x800-0.20` |
 |---|---|---|---|---|---|---|---|---|---|
-| `type.title` | 16 B | 16 B | 16 B | 16 B | 16 B | 16 B | 21 B | 21 B | 21 B |
-| `type.stamp` | 16 B | 12 B | 12 B | 12 B | 12 B | 12 B | 21 B | 16 B | 16 B |
-| `type.label` (field labels, captions) | 16 B | 12 B caps only | 12 B caps only | 12 B | 12 B | 12 B | 21 B | 16 B | 16 B |
-| `type.fieldLabel` (labels beside a hero) | 16 B | 12 B | 12 B | 12 B | 12 B | 12 B | 21 B | 21 R | 21 R |
-| `type.data` (values, names, cells) | 21 B | 16 B | 16 B | 16 B | 16 B | 16 B | 21 B | 21 B | 21 B |
-| `type.primary` (an item's main line) | — | — | — | 21 R / 21 B | 21 R / 21 B | 21 R / 21 B | 21 B / 21 B | 21 R / 21 B | 21 R / 21 B |
-| `type.secondary` (the Glance secondary under the hero) | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B |
-| `type.unit` (after `type.data`) | 16 R | 16 R | 16 R | 12 R | 12 R | 12 R | 21 R | 16 R | 16 R |
+| `type.title` | 16 B | 16 B | 16 B | 16 B | 16 B | 16 B | 24 B | 21 B | 21 B |
+| `type.stamp` | 16 B | 12 B | 12 B | 12 B | 12 B | 12 B | 24 B | 16 B | 16 B |
+| `type.label` (field labels, captions) | 16 B | 12 B caps only | 12 B caps only | 12 B | 12 B | 12 B | 24 B | 16 B | 16 B |
+| `type.fieldLabel` (labels beside a hero) | 16 B | 12 B | 12 B | 12 B | 12 B | 12 B | 24 B | 21 R | 21 R |
+| `type.data` (values, names, cells) | 21 B | 16 B | 16 B | 16 B | 16 B | 16 B | 32 B | 21 B | 21 B |
+| `type.primary` (an item's main line) | — | — | — | 21 R / 21 B | 21 R / 21 B | 21 R / 21 B | 42 R / 42 B | 21 R / 21 B | 21 R / 21 B |
+| `type.secondary` (the Glance secondary under the hero) | 21 B | 21 B | 21 B | 21 B | 21 B | 21 B | 32 B | 21 B | 21 B |
+| `type.unit` (after `type.data`) | 16 R | 16 R | 16 R | 12 R | 12 R | 12 R | 24 R | 16 R | 16 R |
 <!-- /registry:tier-type -->
 
 - `type.unit`: see *Units and numbers*, *Units are drawn one font step down*.
-- On the 4.26" every role that is Regular elsewhere is Bold (units excepted): TRMNL21 Regular's stems are under `stroke.min` there (*Physical size minimums*).
+- On the 4.26" every role is a 2× cut (*Deriving tokens for any screen*, *Dense screens take the 2× cuts*).
 - The hero sizes: the hero ladder (*Style choices*, Hero ladder). `type.heroAlone` and `type.heroShared` are measured per layout (*Measured*; their values: *Physical size minimums*).
 - The degree sign: *Units and numbers*, *The degree sign belongs to the number*.
 
@@ -519,7 +520,7 @@ Blueprints only ever use these drawcustom names. In the templates a token is rea
 - **Label font: TRMNL bitmap** (TRMNL12 / TRMNL16 / TRMNL21, by Heavyweight Digital Type Foundry for TRMNL; TTF files from the bundle at trmnl.com/font-family). Always use it at its native size (12 / 16 / 21 px) or an exact 2× cut (below), in the cut *Physical size minimums* allows (Bold at 12 and 16 px; units: *Units and numbers*, *Units are drawn one font step down*). The *Type tokens* table says which size goes where.
   - **Licence:** SIL Open Font License 1.1, with no Reserved Font Name. The TTFs can ship in the repo (e.g. `fonts/`) as long as the bundle's `OFL.txt` ships with them, and they're never sold on their own.
   - **Never scale off-size.** Tested in Pillow, which drawcustom renders with: at 12 / 16 / 21 px every glyph lands exactly on the pixel grid, at any anchor and any coordinate. One pixel off (11, 13, 15, 17 …) adds 600–1,400 grey edge pixels per text line, which break up when quantised.
-  - **Exact 2× cuts (24 / 32 / 42 px) are part of the system** for dense screens: TRMNL12, 16 and 21 drawn at twice their size are pixel-for-pixel twice the native drawing (verified: zero differing pixels, both cuts), and their metrics are the native ones doubled (advances, kerning, side bearings; cap height 16 / 22 / 30). They use the same files (`*x2` keys in `EP_FONT`). The Regular 2× cuts keep 2 px stems at 24 and 32, so they are for units only where 2 px is under `stroke.min`. A floor prefers the native cut below a 2× cut (*Style choices*, Native cut tolerance).
+  - **Exact 2× cuts (24 / 32 / 42 px) are part of the system** for dense screens: TRMNL12, 16 and 21 drawn at twice their size are pixel-for-pixel twice the native drawing (verified: zero differing pixels, both cuts), and their metrics are the native ones doubled (advances, kerning, side bearings; cap height 16 / 22 / 30). They use the same files (`*x2` keys in `EP_FONT`). The Regular 2× cuts keep 2 px stems at 24 and 32, so they are for units only where 2 px is under `stroke.min`. A right or centre anchor moves by the advance's empty columns plus one, so that the ink ends on its x: 2 px at the native sizes, 3 px at a 2× cut. Which screens use them: *Deriving tokens for any screen*, *Dense screens take the 2× cuts*.
 - **Hero font: Space Grotesk Bold**, for big numerals (temperature, time, a single stat) and the word of a *Glance with a word*, in capitals, in the hero sizes (*Style choices*, Hero ladder) only.
 - **No other fonts.** (An outline text font for the dense large screens is an open question: see *Open items*.)
 
@@ -561,14 +562,14 @@ Blueprints only ever use these drawcustom names. In the templates a token is rea
 
 TRMNL12 and TRMNL16 text is always Bold (*Physical size minimums*), so weight can't rank text. Size and case do:
 
-- **One primary text line per item on medium and large screens:** the thing you scan for in `type.primary` (an event's start time in Bold and its title in Regular; a Claude bar's label in Regular and its percentage in Bold; both Bold on the 4.26"). Where `type.primary` is the size of `type.data` (*Type tokens*), only the cut and the case rank the two (*Open items*, type on large and dense screens).
+- **One primary text line per item on medium and large screens:** the thing you scan for in `type.primary` (an event's start time in Bold and its title in Regular; a Claude bar's label in Regular and its percentage in Bold). Where `type.primary` is the size of `type.data` (*Type tokens*), only the cut and the case rank the two (*Open items*, type on large and dense screens).
 - **Secondary information as an uppercase `type.label` text line** under it (`TOMORROW · UNTIL 10:30`). Information is never repeated between the two.
 - **Group headers are labels, not items:** calendar day headers are `type.label` uppercase with a base line above, so they read as sections, not as events.
 - Everything aligns to P; there are no small indents. A column (time, title) has a fixed x for every row.
 
 ## Units and numbers
 
-1. **Units are drawn one font step down, in the Regular cut**, on the same baseline as the number: TRMNL21 → TRMNL16 Regular, TRMNL16 → TRMNL12 Regular (beside a hero number: `type.secondary`'s size, *Hero group*, *A unit beside the number*), never below the label floor, and never in a cut the floor allows only in capitals (the 2.7"'s TRMNL12): there the unit keeps the value's size (`type.unit`, *Type tokens*). A unit is predictable from its value and position, so it only has to be recognised, not read: the smaller, lighter cut makes the number stand out. In payloads a value is written `number¦unit` (more segments alternate big / small); the `T` macro splits it, measures each part with the TRMNL advance table plus the fonts' kerning, and places them.
+1. **Units are drawn one font step down, in the Regular cut**, on the same baseline as the number: TRMNL21 → TRMNL16 Regular, TRMNL16 → TRMNL12 Regular, and at the 2× cuts TRMNL42 → TRMNL32, TRMNL32 → TRMNL24 (beside a hero number: `type.secondary`'s size, *Hero group*, *A unit beside the number*), never below the label floor, and never in a cut the floor allows only in capitals (the 2.7"'s TRMNL12): there the unit keeps the value's size (`type.unit`, *Type tokens*). A unit is predictable from its value and position, so it only has to be recognised, not read: the smaller, lighter cut makes the number stand out. In payloads a value is written `number¦unit` (more segments alternate big / small); the `T` macro splits it, measures each part with the TRMNL advance table plus the fonts' kerning, and places them.
    - This is the only text below `stroke.min` (1 px strokes, accepted for that). Never use it for anything that has to be read: words after a value are their own segment (`2.6¦mm¦ TODAY`, `922¦ppm¦ · 15:27`).
 2. **A space separates a value from its unit**: one space of the unit's own font (`space.unitGap`, *Space*; the `UGAP` macro): `2.6 mm`, `18 km/h`, `1012 hPa`, `96 ppm`.
    - **Narrow canvases are tight:** a canvas narrower than `space.tightMm` (<!-- v:tightScreens -->1.4" 26 mm, 2.7" P 29 mm, 3.5" P 38 mm<!-- /v -->) keeps units attached (`2.6mm`). Set by canvas width for the whole screen (the `TITLE` macro sets `DS.tight`), never per cell, so one screen never mixes the two. On wide screens a cell that doesn't fit with the space shortens its content first (precision, the compact range), never drops the space.
@@ -843,8 +844,8 @@ The footer is an **optional single text line at the bottom of a screen**. It say
 | To-do list 2.7" L, 2.7" P, 3.5", 4.1", 7.5" L, 7.5" P | (a) the count of open and done items |
 | Weather 2.7" L, 3.5" | none (no room; the strip is the last module) |
 | Weather 2.7" P, 3.5" P | the alert, else (a) forecast conclusion (*Override order*, Footer) |
-| Weather 4.1", 7.5" P | (a) forecast conclusion |
-| Weather 4.26", 7.5" L | none (strips fill the panel; sunrise/sunset in the detail rows) |
+| Weather 4.1", 4.26", 7.5" P | (a) forecast conclusion |
+| Weather 7.5" L | none (strips fill the panel; sunrise/sunset in the detail rows) |
 | Weather at a glance 1.4", 3.5" | the alert, else (a) forecast conclusion with pollen at the right (*Glance with a footer*) |
 <!-- /registry:footers -->
 
@@ -971,7 +972,7 @@ The hero band (the hero group *beside other content* and its detail rows, centre
 
 #### Hero dashboard with forecast strips
 
-The weather page: the hour strip and the day strip under the hero band; on the <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v --> the strips are a forecast table (see *Detail rows*, *Strip*, *Forecast row* and *Weather*).
+The weather page: the hour strip, and the day strip where the screen has one, under the hero band; on the <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v --> the strips are a forecast table (see *Detail rows*, *Strip*, *Forecast row* and *Weather*).
 
 - **Strips:** Strips stack bottom up from the content's bottom (or the footer's M); the last text line's ink ends there, the next strip's line follows `space.s` above the cells. Hour or day label / strip icon (`icon.stripHour`, `icon.stripDay`, fitted per layout: *Measured*; hour cells have none where the hour icon drops out) / values, drawn as in *Hour cell / Day cell*. How many cells: *Style choices* (Forecast horizon). The days start with tomorrow, since today is in the detail rows; the `start_with_today` input starts them with today (every layout with day cells or day rows has it). Not used on 1.4".
 - **Portrait screens (7.5" portrait).** Bottom up: the footer (the forecast conclusion), the day strip (<!-- v:spec:weather_75p:DAYS -->5<!-- /v --> days), the hour strip (<!-- v:spec:weather_75p:HOURS -->5<!-- /v --> hours), the detail rows, the hero group. The <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v --> keep the forecast table: strip cells there would be too narrow.
@@ -1768,8 +1769,9 @@ Two pages with the same content: Weather at a glance, on the 1.4" and the 3.5", 
 
 - **Shows:** the current temperature as the hero, with the condition icon (and the moon badge, day and night: *When to use an icon*); on the Hero dashboard the detail rows (today's rain, wind, high/low; humidity, pressure, sunrise and sunset where there is room; the pollen row), the hour strip, and the day strip where the screen has one (*Style choices*, Forecast horizon; a forecast table on the <!-- v:drawnWith:WXPORT -->2.7" P and 3.5" P<!-- /v -->); on the Glance today's high/low as the Glance secondary and the footer (*Glance with a footer*; *Override order*, Footer).
 - **Tested with:** −12° (the widest reading), a negative temperature with the moon badge, an official warning (KNMI code orange), a current condition alert, pollen at 0 and high, stale data, no data (the error block), a black/white panel, a 4-gray panel, 12-hour English, a long title.
-- **Detail rows:** On 800 × 480 the labels are written out (`PRESSURE`, `HUMIDITY`, `SUNRISE`, `SUNSET`; the `*_l` keys in `ds_wtxt`), and pressure carries its unit (`1012 hPa`, from the weather entity's `pressure_unit`). Next to a weather hero, as the *Detail rows* module (flagged: `CODE YELLOW … FOG`, `NOW … THUNDERSTORM`). Order: **today's rain, wind**, then humidity / pressure / sunrise / sunset, **high/low**, then the pollen row last (high/low beats humidity: the 7.5" shows rain, wind, pressure, sunrise, sunset, max/min). Which row makes way for the alert row or the pollen row: *Override order*. A layout with a forecast table has room for one text line under its icon: high/low · today's rain, or wind with the *Rain or wind* input (*Override order*).
+- **Detail rows:** On the 7.5" the labels are written out (`PRESSURE`, `HUMIDITY`, `SUNRISE`, `SUNSET`; the `*_l` keys in `ds_wtxt`), and pressure carries its unit (`1012 hPa`, from the weather entity's `pressure_unit`). Next to a weather hero, as the *Detail rows* module (flagged: `CODE YELLOW … FOG`, `NOW … THUNDERSTORM`). Order: **today's rain, wind**, then humidity / pressure / sunrise / sunset, **high/low**, then the pollen row last (high/low beats humidity: the 7.5" shows rain, wind, pressure, sunrise, sunset, max/min; the 4.26" rain, wind, max/min). Which row makes way for the alert row or the pollen row: *Override order*. A layout with a forecast table has room for one text line under its icon: high/low · today's rain, or wind with the *Rain or wind* input (*Override order*).
 - **Sunrise and sunset** are detail rows, labelled with words (`SUNRISE` / `SUNSET`).
+- **4.26":** a dense screen (*Deriving tokens for any screen*, *Dense screens take the 2× cuts*), so its layout is its own and not the 7.5"'s, whose canvas it has: the hero band with three detail rows (today's rain, wind, high/low), one hour strip and the footer; no day strip, and no `start_with_today` input.
 
 #### Pollen
 
@@ -1798,10 +1800,11 @@ Where it applies:
 - **Glance secondary:** Weather at a glance: today's high/low, always; flagged, it is the chip (*Glance with a footer*).
 - **With a forecast table, the text line under the icon:** high/low · today's rain (or wind), always (`13°/6° · 2.6mm`). Flagged high/low is the chip (`MAX/MIN 11°/3°`) and rain follows only if it fits. No other chip takes this line: an alert goes to the footer.
 - **Detail rows (Hero dashboard):** the alert row (official warning, else the current condition) becomes the first row, and the pollen row (pollen above 0) the last. Each takes a row's place so the block keeps its size, and **a row with a chip makes way last**. Each layout names a make-way order for the alert row and one for the pollen row. The alert row chooses first: the first unflagged row still shown in its order makes way, else the first warning-level one, else the first in the order. Then the pollen row chooses the same way. One rule for every layout (`DROWS`):
-  - 7.5" (landscape and portrait, and *Weather and calendar*), 4.26": alert row and pollen row: <!-- v:order:_wx -->pressure, wind, high/low<!-- /v -->. Sunrise and sunset never make way.
+  - 7.5" (landscape and portrait, and *Weather and calendar*): alert row and pollen row: <!-- v:order:_wx -->pressure, wind, high/low<!-- /v -->. Sunrise and sunset never make way.
   - 3.5": both: <!-- v:order:weather_35 -->humidity, wind, high/low, rain<!-- /v -->.
   - 4.1": both: <!-- v:order:weather_41 -->humidity, wind, rain<!-- /v -->.
   - 2.7" landscape: both: <!-- v:order:weather_27l -->wind, high/low, rain<!-- /v -->.
+  - 4.26": both: <!-- v:order:weather_426 -->wind, high/low, rain<!-- /v -->.
 - **Footer:** keeps its conclusion; it becomes the chip when the rain it is about is flagged (the most severe of today's total and the forecast hours; never when the whole forecast is dry). Alerts never move to the footer: you read a screen from the top, and not every layout has one. **The exception is a layout without detail rows** (Weather at a glance, the layouts with a forecast table): there the footer is the alert's place, so the alert never takes a value's. The picked item is the footer chip and goes before the conclusion and its rain chip; high/low is left out of the pick (it is flagged on its own line), and with a forecast table pollen too (it has its row). An official warning follows *Weather thresholds* (whole or not at all: `CODE ORANGE THUNDERSTORM`, else `THUNDERSTORM`, else `CODE ORANGE`). With no alert: the conclusion where it fits whole (`RAIN UNTIL 17:00`), and on Glance pollen at the right (`BIRCH 96 ppm`, *Pollen*).
 - **Title row:** the stale chip replaces the stamp. **Error state:** replaces everything below the title.
 
@@ -1827,7 +1830,7 @@ Where it applies:
 | 2.7" P | also `wind_or_precipitation`, `start_with_today` |
 | 3.5" P | also `wind_or_precipitation`, `start_with_today` |
 | 4.1" | also `start_with_today` |
-| 4.26" | also `start_with_today`, `location_string` |
+| 4.26" | also `location_string` |
 | 7.5" L | also `start_with_today`, `location_string` |
 | 7.5" P | also `start_with_today`, `location_string` |
 <!-- /registry:inputs-weather -->
@@ -1840,7 +1843,7 @@ Where it applies:
 | 3.5" | 64 px | 56 px | 4 / — | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 23 |
 | 3.5" P | 88 px | 72 px | — | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 33 |
 | 4.1" | 80 px | 64 px | 4 / 5 | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 30 |
-| 4.26" | 160 px | 136 px | 6 / 5 | normal, widest, warning, severe, gray, title, stale, error, unavailable, alert, pollen 0, pollen widest | colour, empty | 35 |
+| 4.26" | 136 px | 112 px | 5 / — | normal, widest, warning, severe, gray, title, stale, error, unavailable, alert, pollen 0, pollen widest | colour, empty | 35 |
 | 7.5" L | 160 px | 136 px | 6 / 5 | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 33 |
 | 7.5" P | 160 px | 136 px | 5 / 5 | normal, widest, warning, severe, gray, colour, title, stale, error, unavailable, alert, pollen 0, pollen widest | empty | 32 |
 <!-- /registry:layouts-weather -->
@@ -1877,7 +1880,7 @@ What every blueprint does the same way; where it can, through a shared part that
 - **Firmware sizes.** Tiers are keyed by pixels and pitch (see *Tiers*); the blueprint files keep the size the screen is known by (`registry.yaml` `screen_names`: `epaper-blueprint-1.4-…`, `-2.7-`, `-3.5-`, `-4.1-`, `-4.26-`, `-7.5-`). That is the size the device's firmware reports, except where *Tiers* notes another. The firmware size matches the panel's active area (*Tiers*; the 2.7" is often sold as 2.9"). Check the firmware's pixel size against the real panel before trusting it: a test image with labelled edge lines settles it. A 168×384 panel configured as 184×384 silently loses 16 px on one long edge (at `rotate: 270`, the top of a landscape layout).
 - **Moon phase sensor:** expose an optional `moon_phase_sensor` input. When it is blank, fall back to `(integration_entities('moon') | first) | default('notfound')`. Never hardcode `sensor.moon_phase`.
 - **Payload as a list:** macros append element dicts to `ns.el` (`{% set ns.el = ns.el + [{...}] %}`) and the payload is the list itself, so conditional elements can never leave stray commas.
-- **No template warnings:** a blueprint's templates never test, print or loop over a value that isn't there: an input that wasn't passed, or a setting a macro takes as optional. An optional value is read with its fallback (`.get(…)`, `| default(…)`). Home Assistant logs a warning each time a template uses an undefined value that way, and a page redraws every few minutes.
+- **No template warnings:** a blueprint's templates never test, print or loop over a value that isn't there: an input that wasn't passed, a setting a macro takes as optional, or a key a trigger, a state or a service response may leave out. An optional value is read with its fallback (`.get(…)`, `| default(…)`) or tested with `is defined` first. Home Assistant logs a warning each time a template uses an undefined value that way, and a page redraws every few minutes; an undefined value used further (in arithmetic, an order comparison, or for a key of its own) stops the template with an error.
 - **Font files, not a font input.** In drawcustom, weight is a separate file. A blueprint needs at most the seven files in *Type tokens*. The size is fixed by the tier, so the filenames are tokens (`font.*`, `EP_FONT` in `ep_tokens.jinja`), never inputs. Components pick a font through the `type.*` roles; 12 and 16 are always Bold (*Physical size minimums*), so the kit's short names `f12`/`f12b` and `f16`/`f16b` point to the same file.
   - The only font input is an optional `font_dir` (default empty, meaning drawcustom's own font folder).
   - Bold is never faked with a stroke or offset: it's always the Bold file.
@@ -1892,7 +1895,7 @@ What every blueprint does the same way; where it can, through a shared part that
 
 ## To verify on hardware
 
-Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"), on the 4.26" mono kit and the 7.5" 4-gray device; black on yellow on a 4.1" BWRY ESL; native TRMNL21 over the 2× TRMNL24 on the 4.26"; bare font filenames.
+Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"), on the 4.26" mono kit and the 7.5" 4-gray device; black on yellow on a 4.1" BWRY ESL; bare font filenames.
 
 1. The same renders on a BWR, BWY and B/W-only device.
 2. Gray levels on the 4.1" EN05 once it runs as 4-gray (proven on the 7.5": see *Values per panel*).
@@ -1902,7 +1905,7 @@ Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"
 6. A QR code with a quiet zone of 2 QR modules (the Wi-Fi code on the 1.4") scans with common phone cameras; and the <!-- v:dt:QR_MODULE_MM -->0.4<!-- /v --> mm QR module minimum holds at arm's length.
 7. The 7.5" portrait: a 480 × 800 payload drawn with `rotate` 90 or 270 on a panel whose firmware reports 800 × 480 lands upright and uncropped, and which of the two is upright for the usual mounting.
 8. The 4.1" weather's day icons at <!-- v:layout:weather_41:icon.stripDay -->32<!-- /v --> px (fitted; were 24): the day strip reads at arm's length without crowding the cells.
-9. Warning outlines in the padding: on the 7.5" and 4.26" a detail-row outline reaches 7 and 8 px into the padding (S + `line.base`); it stays inside the visible area, clear of the bezel.
+9. Warning outlines in the padding: on the 7.5" and 4.26" a detail-row outline reaches 7 and 10 px into the padding (S + `line.base`); it stays inside the visible area, clear of the bezel.
 10. Lines on the 1.4": every component draws its lines at `line.base`, and the first to draw one there is the footer of Weather at a glance (its line and its outlined chip, item 18); no 1.4" layout has a list or a chart yet.
 11. The history `plot` element: whether OpenDisplay draws a series with it (*Blueprint mechanics*); until then a series is runs of `line` segments.
 12. Single value: the unit beside a large number (`type.secondary`'s size next to an 88 or 104 px numeral) reads as part of the reading; an icon the kit has no glyph for (drawn by the renderer's icon element) sits acceptably beside the number.
@@ -1919,6 +1922,7 @@ Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"
 23. Medication on two 2.7" panels (*Medication*, *Several panels, one log*): a press of either button redraws both, only the pressed button's device flashes, and an overdue redraw flashes none; Home Assistant refuses to save the blueprint with an empty *Buttons* list; with every button offline (or after a restart before a button reports) the panels keep their last image (*Medication*, *No press, no redraw*).
 24. Weather on the 3.5" portrait: the 3.5" panel held portrait draws upright with the blueprint's default rotation and reads from where it hangs, the hero at its fitted size and the forecast table at the 3.5"'s pixel pitch.
 25. The drawing step's `tone_compression: 0`: with integration 3.2.0 and the image library it installs since December 2026, a draw reaches the panel again, and the colours on each panel kind are as before.
+26. The 2× cuts on the 4.26": Next appointment, Calendar and Weather read from where the panel stands as the 4.1" does, and the doubled glyphs' steps don't disturb.
 
 ## Open items
 
@@ -1928,7 +1932,7 @@ Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"
 - **Energy price on the 2.7" portrait:** offer it (24 narrow bars) or leave it out. To decide.
 - **LED on a severe state:** flash the device's LED when a page turns severe (a door left open, a missed medication): which pages, which colour, and whether it repeats until the state clears. To decide.
 - **Two modules side by side** on a Hero dashboard with a chart or list (7.5" and 7.09"): one module is the rule today. To decide when a page needs two.
-- **Type on large and dense screens:** the step up is one TRMNL step for every large screen, whatever its size, so a 13.3" derives the 7.5"'s type sizes; and where the data is already TRMNL21 (*Type tokens*) `type.primary` is no larger than `type.data`, so a list loses its size hierarchy. Proposed: set the type roles by physical size and reading distance, using the 2× cuts. To decide when the first screen above the 7.5" gets a layout, and for the 4.26".
+- **Type on large and dense screens:** the step up is one TRMNL step for every large screen, whatever its size, so a 13.3" derives the 7.5"'s type sizes; and where the data is already TRMNL21 (*Type tokens*) `type.primary` is no larger than `type.data`, so a list loses its size hierarchy. Proposed: set the type roles by physical size and reading distance, using the 2× cuts. Decided for dense screens (*Deriving tokens for any screen*, *Dense screens take the 2× cuts*); to decide for large ones when the first screen above the 7.5" gets a layout.
 - **Outline text font on dense large screens** (from 0.09 mm per pixel): Space Grotesk with letter-spaced capital labels is the candidate (type test card v1); TRMNL stays the system font until it is tested on the 7.09". To decide after that test.
 
 ## Glossary

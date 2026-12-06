@@ -52,15 +52,16 @@
 {#- DS.tight: units sit 2 px from their value (no space) on a canvas narrower than space.tightMm; set by TITLE (*Units and numbers*) -#}
 {%- set DS = namespace(tight=false) -%}
 {%- set LSB = {"12":{"_":1},"16":{"_":1,",":0,";":0,"<":0,"ł":0},"21":{"_":2,"4":1,"`":0,"f":1,"t":1,"€":1},"12r":{"_":1},"16r":{"_":1,",":0},"21r":{"_":2,"4":1,"`":0,"f":1,"t":1,"€":1},"24":{"_":2},"32":{"_":2,"ł":0,"<":0,",":0,";":0},"42":{"_":4,"f":2,"€":2,"4":2,"t":2,"`":0},"24r":{"_":2},"32r":{"_":2,",":0},"42r":{"_":4,"f":2,"€":2,"4":2,"t":2,"`":0}} -%}
-{#- TAIL: the trailing space a TRMNL advance includes: 2 px at the native sizes, 4 px at a 2x cut (24, 32, 42) -#}
-{%- macro TAIL(s) -%}{{ 4 if (s | int) > 21 else 2 }}{%- endmacro -%}
+{#- TAIL: what a right anchor moves by so that the ink ends on x: the advance's empty columns plus one: 1 + 1 px at the
+     native sizes, 2 + 1 px at a 2x cut (24, 32, 42) -#}
+{%- macro TAIL(s) -%}{{ 3 if (s | int) > 21 else 2 }}{%- endmacro -%}
 {%- macro T(ns, v, x, y, f, s, c='black', a='lm', mw=0) -%}
 {#- TRMNL advances include trailing space (TAIL): shift right/centre anchors so the ink itself ends on x (or centres on it) -#}
 {#- ...and the first glyph's left side bearing (1 px at 12/16, 2 at 21): left anchors shift left so the ink itself starts on x -#}
 {%- set v = NORMALISE(v) if 'TRMNL' in (f | string) else v -%}
 {%- set vk = (s | string) ~ ('r' if 'Regular' in (f | string) else '') -%}
 {%- set v0 = ((v | string) | replace('¦', ''))[:1] -%}
-{%- set tl = 4 if s > 21 else 2 -%}
+{%- set tl = TAIL(s) | int -%}
 {%- set x = x + ((tl if a[0] == 'r' else ((tl // 2) if a[0] == 'm' else (0 - ((LSB[vk][v0] if v0 in LSB[vk] else LSB[vk]['_']) if (v0 and vk in LSB) else 0)))) if 'TRMNL' in (f | string) else 0) -%}
 {%- set v = SEGS(v, f) -%}
 {%- if '¦' in v -%}

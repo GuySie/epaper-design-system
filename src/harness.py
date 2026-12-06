@@ -338,7 +338,8 @@ def run(bp_path, sc_path, out_png, choose_index=None):
     vals.update(getattr(sc, 'INPUTS', {}))
     doc = subst({k: v for k, v in bp.items() if k != 'blueprint'}, vals)
     env = make_env(sc)
-    ctx = {'trigger': getattr(sc, 'TRIGGER', {'platform': 'time_pattern', 'entity_id': None})}
+    # Home Assistant's variables for a time pattern trigger: no entity_id, so a template that reads it unguarded warns here too
+    ctx = {'trigger': getattr(sc, 'TRIGGER', {'platform': 'time_pattern', 'id': '0', 'idx': '0', 'alias': None, 'description': 'time pattern'})}
     ctx.update(getattr(sc, 'EXTRA_CTX', {}))
     # the template triggers, evaluated with the trigger variables in the scenario's state: which of them fire now
     LAST['led'], LAST['fired'], LAST['undef'] = [], [], []

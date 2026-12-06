@@ -32,7 +32,7 @@ FIT = {
     'weather_41': [('wx42_neg', 'C'), ('wx42_plong', 'C')],
     'weather_75': [('wx75_negmoon', 'C'), ('wx75neg', 'C'), ('wx75_plong', 'C')],
     'weather_75p': [('wx75p_negmoon', 'C'), ('wx75p_neg', 'C'), ('wx75p_plong', 'C')],
-    'weather_426': [('w426_negmoon', 'C'), ('w426neg', 'C'), ('w426_plong', 'C')],
+    'weather_426': [('w426_negmoon', 'C'), ('w426neg', 'C'), ('w426_plong', 'C'), ('tonight', 'C')],      # tonight: a reading whose digits' ink sits 3 px off the band's centre at 152 px, which the widest readings pass (*Hero dashboard*, Centring: 2 px)
     'weather_calendar_75p': [('wxag_widest', 'C')],
     # Value with details: the widest number (-12.5 °C, flagged) and a four-digit one at severe, both with an icon
     'value_details_41': [('vd_widest', 'C'), ('vd_sev', 'C')],
@@ -141,11 +141,19 @@ class Fitter:
             why = f'{h}: {w}'
         raise SystemExit(f'{key}: no hero rung fits ({why})')
 
-    def strips(self, name, key, imin):
+    def strips(self, name, key, imin, hour_only=False):
         # every check case of the layout, the weather extras the release also runs on it included
         cases = [c[:4] for c in check.CASES if c[1] == key] + [c[:4] + (True,) for c in check.EXTRA_CASES if c[1] == key]
         rungs = [s for s in ICON_LADDER if s >= imin]
         why = ''
+        if hour_only:       # *Token register*, *Measured*: a layout with an hour strip and no day strip has no day icon to fit
+            for h in reversed(rungs):
+                w = self._try(name, cases, icon_stripHour=h, icon_stripDay=None)
+                if not w:
+                    self.log.append(f'{key:22s} icon.stripHour {h}, icon.stripDay none  (no day strip; next rung up fails on {why})')
+                    return h, None
+                why = f'{h}: {w}'
+            raise SystemExit(f'{key}: no hour icon fits ({why})')
         for i in range(len(rungs) - 1, 0, -1):
             w = self._try(name, cases, icon_stripHour=rungs[i - 1], icon_stripDay=rungs[i])
             if not w:

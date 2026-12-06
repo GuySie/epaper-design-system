@@ -102,7 +102,10 @@ layouts:
       default: ''
   '426':
     spec: weather_426
-    footer: "none (strips fill the panel; sunrise/sunset in the detail rows)"
+    footer: "(a) forecast conclusion"
+    shows_instead: Current weather with the temperature as the hero, its details and the coming hours, with warnings and pollen as chips.
+    drop_inputs:
+    - start_with_today
     defaults:
       rotate: '0'
     inputs:

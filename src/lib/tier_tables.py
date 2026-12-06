@@ -5,7 +5,7 @@ import jinja2
 
 LIB = pathlib.Path(__file__).parent
 sys.path.insert(0, str(LIB))
-from derive_tokens import KNOWN, SCREEN_OF, ALSO, TRMNL, X_DATA_MM, X_LABEL_MM, X_CAPS_ONLY_MM, STROKE_MIN_MM, NATIVE_TOL_MM, PAD_SHARE, PAD_MIN_MM, HERO_GAP_DIV   # noqa: E402
+from derive_tokens import KNOWN, SCREEN_OF, ALSO, TRMNL, X_DATA_MM, X_LABEL_MM, X_CAPS_ONLY_MM, STROKE_MIN_MM, DENSE, PAD_SHARE, PAD_MIN_MM, HERO_GAP_DIV   # noqa: E402
 
 SRC = LIB / 'ep_tokens.jinja'
 from layouts import registry          # noqa: E402
@@ -109,6 +109,7 @@ def tables():
 # ---- what a layout budgets with, and what the sizes measure in millimetres: computed from the tokens, never typed ----
 import re                                                                               # noqa: E402
 ADV_AVG = {12: 7.7, 16: 9.3, 21: 13.5}     # the TRMNL Bold cuts' average advance (font metric): character budgets plan with it
+ADV_AVG.update({2 * k: 2 * v for k, v in list(ADV_AVG.items())})      # a 2x cut's metrics are the native ones doubled (*Typography*)
 # screens as people name them (a landscape and a portrait tier of one panel share a column)
 GROUPS = []
 for _t in TIERS:
@@ -152,7 +153,11 @@ def physical(T):
         m = TRMNL[size]; cells = []
         for g, ts in GROUPS:
             pt = T[ts[0]]['pitch']; x, cap = m['x'] * pt, m['cap'] * pt
-            role = ('data' if x >= X_DATA_MM else 'data (native tolerance)' if size == 21 and x >= X_DATA_MM - NATIVE_TOL_MM
+            if TRMNL[21]['x'] * pt < X_DATA_MM:      # a dense screen (*Deriving tokens for any screen*, *Dense screens take the 2× cuts*): no native cut, its 2x cut instead
+                role2 = {DENSE['label']: 'labels', DENSE['data']: 'data'}.get(2 * size, "an item's main line")
+                cells.append(f'{x:.2f} / {cap:.2f} mm ✕; at 2× {2 * x:.2f} / {2 * cap:.2f} mm {role2}')
+                continue
+            role = ('data' if x >= X_DATA_MM
                     else 'labels' if x >= X_CAPS_ONLY_MM or (size != 12 and x >= X_LABEL_MM) else 'labels in capitals' if x >= X_LABEL_MM else '✕')
             cells.append(f'{x:.2f} / {cap:.2f} mm {role}')
         rows.append(f"| TRMNL{size} ({m['x']} / {m['cap']}) | " + ' | '.join(cells) + ' |')

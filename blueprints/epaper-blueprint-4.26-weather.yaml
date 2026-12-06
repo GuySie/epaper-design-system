@@ -4,7 +4,7 @@ blueprint:
   description: |
     # E-paper Weather 4.26"
 
-    Current weather with the temperature as the hero, its details, the coming hours and the coming days, with warnings and pollen as chips.
+    Current weather with the temperature as the hero, its details and the coming hours, with warnings and pollen as chips.
 
     ## Works with
 
@@ -133,13 +133,6 @@ blueprint:
           default: ''
           selector:
             text: null
-        start_with_today:
-          name: Start the daily forecast with today
-          description: On, the daily forecast starts with today. Off, it starts with tomorrow, since today's rain and high/low
-            are already shown above it.
-          default: false
-          selector:
-            boolean: {}
     thresholds:
       name: Thresholds
       icon: "mdi:alert-outline"
@@ -449,7 +442,7 @@ blueprint:
           selector:
             text: {}
 variables:
-  ds_set: 'trowsy'
+  ds_set: 'airiln'
   ds_in:
     font_dir: !input 'font_dir'
     ds_devs: !input 'displays'
@@ -463,7 +456,6 @@ variables:
     weather_warning_sensor: !input 'weather_warning_sensor'
     weather_warning_text_sensor: !input 'weather_warning_text_sensor'
     pollen_type: !input 'pollen_type'
-    start_with_today: !input 'start_with_today'
     flag_temp_low: !input 'flag_temp_low'
     warning_temp_low: !input 'warning_temp_low'
     severe_temp_low: !input 'severe_temp_low'

@@ -22,7 +22,7 @@ RULE_MIN_MM = 0.15                          # a 1 px rule needs 1 px >= 0.15 mm,
 STROKE_MIN_MM = 0.25                        # stems and icon strokes
 X_DATA_MM, X_LABEL_MM, X_CAPS_ONLY_MM = 1.3, 1.0, 1.1
 GLANCE_DIGITS_MM = 7.5
-NATIVE_TOL_MM = 0.05                        # a native cut is preferred over a 2x cut while within 0.05 mm of the floor
+DENSE = {'label': 24, 'data': 32}           # *Deriving tokens for any screen*, *Dense screens take the 2× cuts*: the 2x ladder from its first rung, as the native one is used elsewhere
 # size classes by the short side: small < 35 mm, medium 35-80 mm (type.primary), large > 80 mm (type.primary + one step up)
 MEDIUM_SHORT_MM, LARGE_SHORT_MM = 35, 80
 TITLE_BASE = 16                             # the title is chrome: TRMNL16 Bold unless the label floor is higher
@@ -100,19 +100,17 @@ def derive(W, H, Wmm, Hmm):
     pad = int(math.floor(pad / 2 + 0.5)) * 2
     rule = 1 if pitch >= RULE_MIN_MM else 2
     def floor_size(floor):
-        """The smallest cut whose x-height meets the floor. When that is a 2x cut, the native cut below it is
-        preferred while its x-height is within NATIVE_TOL_MM of the floor: a drawn glyph reads better than a doubled
-        one. Between two native cuts the floor holds exactly."""
-        s = next(s for s in SIZES if TRMNL[s]['x'] * pitch >= floor)
-        below = [n for n in NATIVE if n < s]
-        if s not in NATIVE and below and TRMNL[below[-1]]['x'] * pitch >= floor - NATIVE_TOL_MM:
-            notes.append(f'TRMNL{below[-1]} native for x-height floor {floor} mm: {TRMNL[below[-1]]["x"] * pitch:.2f} mm, '
-                         f'within {NATIVE_TOL_MM} mm (TRMNL{s} would be the 2x cut)')
-            return below[-1]
-        return s
+        """The smallest cut whose x-height meets the floor."""
+        return next(s for s in SIZES if TRMNL[s]['x'] * pitch >= floor)
 
     data = floor_size(X_DATA_MM)
     label = floor_size(X_LABEL_MM)
+    # *Deriving tokens for any screen*, *Dense screens take the 2× cuts*: where TRMNL21 is under the data floor no native cut is large enough
+    # to read, so the screen takes the 2x cuts from the first: labels 24, data 32 (and an item's main line 42, a step up)
+    dense = TRMNL[21]['x'] * pitch < X_DATA_MM
+    if dense:
+        data, label = max(data, DENSE['data']), max(label, DENSE['label'])
+        notes.append(f"dense screen (TRMNL21's x-height is {TRMNL[21]['x'] * pitch:.2f} mm, under {X_DATA_MM} mm): labels TRMNL{label}, data TRMNL{data}")
     # only TRMNL12's lowercase is too small: it counts for labels in capitals only under 1.1 mm
     caps_only = label == 12 and TRMNL[label]['x'] * pitch < X_CAPS_ONLY_MM
     icon_min = next(i for i in ICON_LADDER if i / 12 * pitch >= STROKE_MIN_MM)

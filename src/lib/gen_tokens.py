@@ -235,7 +235,8 @@ def main(keys):
                 h = f.hero_shared(l['name'], key)
                 e['type']['heroShared'], e['icon']['heroShared'] = h, P[h][1]
             if key in layout_fit.STRIP:
-                e['icon']['stripHour'], e['icon']['stripDay'] = f.strips(l['name'], key, tiers[l['tier']]['icon']['min'])
+                from build_lib import load_spec
+                e['icon']['stripHour'], e['icon']['stripDay'] = f.strips(l['name'], key, tiers[l['tier']]['icon']['min'], hour_only=not getattr(load_spec(key), 'DAYS', 1))
             if key in layout_fit.GLANCE:
                 h = f.hero_alone(l['name'], key, floors[l['tier']])
                 e['type']['heroAlone'], e['icon']['heroAloneSteps'] = h, P[h][2]

@@ -28,7 +28,7 @@
 {%- from 'ep_metrics.jinja' import ADV, KRN, LSB, CAPUP, CAPDN, SGB, SGR, HUP, HDN, HWR, ICH, ICB, MDI -%}
 {%- from 'ep_i18n.jinja' import EP_WTXT, EP_DAYS_SHORT, EP_MONTHS_SHORT, EP_TXT, EP_SETTXT -%}
 {#- the set id: a hash of the four templates, written by lib/set_id.py; every blueprint of the same release carries it -#}
-{%- set EP_SET = 'trowsy' -%}
+{%- set EP_SET = 'airiln' -%}
 {%- set EP_LAYOUTS = {
   'appliance_27l': {'kit': 'other', 'tier': '384x168-0.17', 'page': 'appliance'},
   'appliance_35': {'kit': 'other', 'tier': '384x184-0.21', 'page': 'appliance'},
@@ -480,15 +480,16 @@
 {#- LSB: TRMNL left side bearings per font ('_' = every other glyph) -#}
 {#- DS.tight: units sit 2 px from their value (no space) on a canvas narrower than space.tightMm; set by TITLE (*Units and numbers*) -#}
 {%- set DS = namespace(tight=false) -%}
-{#- TAIL: the trailing space a TRMNL advance includes: 2 px at the native sizes, 4 px at a 2x cut (24, 32, 42) -#}
-{%- macro TAIL(s) -%}{{ 4 if (s | int) > 21 else 2 }}{%- endmacro -%}
+{#- TAIL: what a right anchor moves by so that the ink ends on x: the advance's empty columns plus one: 1 + 1 px at the
+     native sizes, 2 + 1 px at a 2x cut (24, 32, 42) -#}
+{%- macro TAIL(s) -%}{{ 3 if (s | int) > 21 else 2 }}{%- endmacro -%}
 {%- macro T(ns, v, x, y, f, s, c='black', a='lm', mw=0) -%}
 {#- TRMNL advances include trailing space (TAIL): shift right/centre anchors so the ink itself ends on x (or centres on it) -#}
 {#- ...and the first glyph's left side bearing (1 px at 12/16, 2 at 21): left anchors shift left so the ink itself starts on x -#}
 {%- set v = NORMALISE(v) if 'TRMNL' in (f | string) else v -%}
 {%- set vk = (s | string) ~ ('r' if 'Regular' in (f | string) else '') -%}
 {%- set v0 = ((v | string) | replace('¦', ''))[:1] -%}
-{%- set tl = 4 if s > 21 else 2 -%}
+{%- set tl = TAIL(s) | int -%}
 {%- set x = x + ((tl if a[0] == 'r' else ((tl // 2) if a[0] == 'm' else (0 - ((LSB[vk][v0] if v0 in LSB[vk] else LSB[vk]['_']) if (v0 and vk in LSB) else 0)))) if 'TRMNL' in (f | string) else 0) -%}
 {%- set v = SEGS(v, f) -%}
 {%- if '¦' in v -%}
@@ -3626,10 +3627,10 @@
 {%- set right = wx.last if stale else as_timestamp(now()) -%}
 
 {%- set W, H, P, TH = EP_TK.width, EP_TK.height, EP_TK.space.pad, EP_TK.space.titleRow -%}
-{#- Hero dashboard with forecast strips: bottom up the day strip, the hour strip, the hero band; the alert row and the pollen row take pressure's place, then wind's, then max/min's; sunrise and sunset never make way -#}
+{#- Hero dashboard with forecast strips: bottom up the footer, the hour strip, the hero band; the alert row and the pollen row each take a row's place: wind, high/low, rain -#}
 {{- WXDASH(ns, (header_title if header_title else (ds_wtxt['title'] ~ ((' · ' ~ location_string) if location_string else ''))), right, stale,
-     [[ds_wtxt['rain'], MM(wx.mm_today), wx.mm_today_k], [ds_wtxt['wind'], WIND(), wx.wind_k], [ds_wtxt['pres_l'], ((wx.pres | string) ~ '¦' ~ wx.pres_unit) if wx.pres is not none else '—', false], [ds_wtxt['rise_l'], wx.rise, false], [ds_wtxt['set_l'], wx.set, false], [ds_wtxt['hilo'], wx.hi ~ '° / ' ~ wx.lo ~ '°', wx.hilo_k]], [2, 1, 5],
-     [ds_wtxt['rain'], ds_wtxt['wind'], ds_wtxt['pres_l'], ds_wtxt['rise_l'], ds_wtxt['set_l'], ds_wtxt['hilo']], [MM(99), MM(9.9), DECIMAL(100) ~ '¦' ~ wx.wind_unit, '1050¦' ~ wx.pres_unit, '12:00 PM' if time_format == '12h' else '00:00', '-10° / -15°'], 6, 5, false, [2, 1, 5]) -}}
+     [[ds_wtxt['rain'], MM(wx.mm_today), wx.mm_today_k], [ds_wtxt['wind'], WIND(), wx.wind_k], [ds_wtxt['hilo'], wx.hi ~ '° / ' ~ wx.lo ~ '°', wx.hilo_k]], [1, 2, 0],
+     [ds_wtxt['rain'], ds_wtxt['wind'], ds_wtxt['hilo']], [MM(99), MM(9.9), DECIMAL(100) ~ '¦' ~ wx.wind_unit, '-10° / -15°'], 5, 0, true, [1, 2, 0]) -}}
 {%- elif layout == 'weather_426' and view == 'error' -%}
 {{- ERRPAGE(ns, (header_title if header_title else ds_wtxt['title']), ds_wtxt['nodata']) -}}
 {%- elif layout == 'weather_75' and view == 'main' -%}
