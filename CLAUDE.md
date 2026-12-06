@@ -1,6 +1,6 @@
 # E-paper design system — working notes for Claude
 
-Read this before changing anything. `work/` holds local working notes and is not in the repository: where it exists, also read `work/plan.md` (open work) and the end of `work/decisions.md` (latest decisions), and keep both up to date as the steps below say; where it doesn't, skip those steps or start the two files.
+Read this before changing anything. `work/` holds the working notes and is not in this repository: it is the private repository `GuySie/epaper-design-system-work`, cloned next to this one and linked as `work/` (the cloud environment *E-paper design system* does this). Read `work/plan.md` (open work), `work/handover.md` and the end of `work/decisions.md` (latest decisions), and keep them up to date as the steps below say. Where `work/` is missing, attach that repository; never start new notes in its place.
 
 ## Ground rules
 
