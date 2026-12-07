@@ -1,6 +1,6 @@
 # E-paper design system — working notes for Claude
 
-Read this before changing anything. `work/` holds the working notes and is not in this repository: it is the private repository `GuySie/epaper-design-system-work`, cloned next to this one and linked as `work/` (the cloud environment *E-paper design system* does this). Read `work/plan.md` (open work), `work/handover.md` and the end of `work/decisions.md` (latest decisions), and keep them up to date as the steps below say. Where `work/` is missing, attach that repository; never start new notes in its place.
+Read this before changing anything. `work/` holds the working notes and is not in this repository: it is the private repository `GuySie/epaper-design-system-work`, cloned next to this one and linked as `work/` (the cloud environment *E-paper design system* does this). Read `work/plan.md` (open work), `work/handover.md` and the end of `work/decisions.md` (latest decisions), and keep them up to date as the steps below say. Where `work/` is missing, attach that repository, then link it and copy its fonts as the environment's setup script does (`ln -sfn ../epaper-design-system-work work`, `cp ../epaper-design-system-work/fonts/*.ttf src/fonts/`); never start new notes in its place.
 
 ## Ground rules
 
