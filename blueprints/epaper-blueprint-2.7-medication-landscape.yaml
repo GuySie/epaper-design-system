@@ -24,7 +24,7 @@ blueprint:
 
     - A press flashes the LED of the device the pressed button is on, as soon as the press is registered, before the ~30 second redraw.
     - With several devices, a colour is used only where every device has it, so a black/white device next to a colour one makes both draw in black and white.
-    - Both `button_down` and `button_up` count, because a sleeping device sometimes only delivers the release; one press still gives one redraw.
+    - The start and the end of a press both count (`press_start`/`press_end` from OpenDisplay integration 4.0, `button_down`/`button_up` before), because a sleeping device sometimes only delivers the release; one press still gives one redraw.
     - Button devices sold as 2.9": configure the firmware for 168 x 384, or the top 16 px are cut off.
 
     ## Links
@@ -246,8 +246,8 @@ variables:
     and h >= w) else '''') }}'
 action:
 - condition: template
-  value_template: '{{ trigger.id != ''press'' or trigger.to_state.attributes.get(''event_type'') in [''button_down'', ''button_up'']
-    }}'
+  value_template: '{{ trigger.id != ''press'' or trigger.to_state.attributes.get(''event_type'') in [''button_down'', ''button_up'',
+    ''press_start'', ''press_end''] }}'
 - alias: 'Button feedback: flash the pressed device''s LED'
   if:
   - condition: template

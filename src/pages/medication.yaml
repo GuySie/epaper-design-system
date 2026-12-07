@@ -10,8 +10,8 @@ description:
     redraw.
   - With several devices, a colour is used only where every device has it, so a black/white device next to a colour one makes
     both draw in black and white.
-  - Both `button_down` and `button_up` count, because a sleeping device sometimes only delivers the release; one press still
-    gives one redraw.
+  - The start and the end of a press both count (`press_start`/`press_end` from OpenDisplay integration 4.0, `button_down`/`button_up`
+    before), because a sleeping device sometimes only delivers the release; one press still gives one redraw.
   title_default: '"Medication · Last taken"'
   times: the time of the press
 redraw: button

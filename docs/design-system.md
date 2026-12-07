@@ -1453,7 +1453,7 @@ Meters for any sensors: each a row with its value and a bar that shows how full 
 A Glance: the time of the last press of any of its buttons is the hero.
 
 - **Shows:** the time of the last press as the hero, the pill icon, the date as the Glance secondary.
-- **Tested with:** on time, late (warning) and missed (severe); widest reading `20:00`; in 12-hour form the widest chip (Croatian: weekday, date, AM, missed); two buttons with the newest press on either, one unavailable, neither reporting, and the newest one going offline; a black/white and a BWRY panel together.
+- **Tested with:** on time, late (warning) and missed (severe); widest reading `20:00`; in 12-hour form the widest chip (Croatian: weekday, date, AM, missed); two buttons with the newest press on either, one unavailable, neither reporting, and the newest one going offline; a press under integration 4.0's event names, its start and its end; a black/white and a BWRY panel together.
 - **12-hour time:** the hero shows the time without AM/PM; the date line, or the overdue chip, carries it after the date (`MO 13 APR · PM`, `MO 13 APR · PM · MISSED`). When the chip doesn't fit between the paddings, the weekday gives way first (`24 FEB · AM · MISSED`; a chip may hang S past the padding, *Spacing (internal)*, *Chips hang outward*).
 - **No update stamp** in its title row: the hero time already is the last update.
 - **Several panels, one log.** A Medication blueprint can draw on several panels and listen to several buttons. Every press of any of them redraws every panel. The hero is the newest press among the buttons that report one, and the deadlines count from that press. A button that reports no press (unavailable, unknown) is left out. So a button going offline can redraw the panels with the press before its own, and flag a dose that was taken: an older press past a deadline fires it. When none reports one, *Medication*, *No press, no redraw*. The panels' colours follow *Values per panel*, *Not configurable*: a black/white panel next to a BWRY one makes both draw in black and white. *A known limitation, not a rule a check holds:* a press during a redraw is dropped (*Blueprint mechanics*, `mode: single`), so the panels then show the earlier press, at most one redraw earlier.
@@ -1469,7 +1469,7 @@ A Glance: the time of the last press of any of its buttons is the hero.
 <!-- registry:layouts-medication -->
 | Screen | Hero | Hero icon | Checked in | Not applicable | Cases |
 |---|---|---|---|---|---|
-| 2.7" L | 88 px | 88 → 56 px | normal, widest, warning, severe, gray, colour, title, unavailable | stale, error, empty | 16 |
+| 2.7" L | 88 px | 88 → 56 px | normal, widest, warning, severe, gray, colour, title, unavailable | stale, error, empty | 19 |
 <!-- /registry:layouts-medication -->
 
 ### Next appointment
@@ -1872,7 +1872,7 @@ What every blueprint does the same way; where it can, through a shared part that
 - **The drawing step:** every drawing step is an `opendisplay.drawcustom` call on the blueprint's `displays` input, with a white background, dithering off (`dither: none`), the `rotate` input and no tone compression (`tone_compression: 0`). The value is always sent, never left to the integration: left out, integration 3.2.0 asks for automatic tone compression, which the image library it installs today refuses, and no draw reaches a panel.
 - **Button feedback (LED flash):** every blueprint with a trigger input, and Medication, confirms a press of an `event.*` button by flashing the device the button belongs to; flash before the ~30 s redraw, using `opendisplay.activate_led` with `continue_on_error: true`, inputs `led_color` (default green) and `led_flash_delay` (default <!-- v:shared:led_flash_delay -->500 ms<!-- /v -->), `flash_count1: 2`, `brightness: 16`.
   - Flash only the device of the pressed button, and only when `trigger.entity_id` is an `event.*` entity belonging to a device: a button on a device that isn't an e-paper panel gets the call, which fails and is ignored (`continue_on_error`), so nothing flashes and the redraw goes on. On Medication only the press flashes: its deadline triggers also carry the entity that changed.
-  - Accept both `button_down` and `button_up`: a sleeping device can deliver either half.
+  - On Medication, whose button trigger is the blueprint's own, accept the start and the end of a press under the integration's names before and from version 4.0 (`button_down`/`button_up` before integration 4.0, `press_start`/`press_end` from 4.0): a sleeping device can deliver either half. Any other event type of a button doesn't redraw. On a blueprint with a trigger input, the user's trigger decides which events count.
   - Use `mode: single` + `max_exceeded: silent`. A blueprint that redraws on a change (Doors & windows, Appliance run) is `mode: queued` instead, so a second change during a redraw isn't lost.
 - **Board ≠ panel.** On Solum ESLs the button comes with the Pro board, which exists in 1.4", 2.7", 3.5" and 4.1". "Has a button" says nothing about size. The board type and the button entity both come from the firmware configuration too: a Core ESL configured as Pro gets a button entity in Home Assistant without having a button.
 - **Names.** Labels never read the `friendly_name` attribute (deprecated from Home Assistant 2026.11). A label falls back to the part it needs: `device_name()` for things named by their own Home Assistant device (plants), `entity_name()` for a sensor on a shared device (usage bars, entity rows), then the other one, then the entity ID. `entity_name()` is empty for a device's main entity.
@@ -1923,6 +1923,7 @@ Proven: TRMNL text and Space Grotesk heroes on BWRY ESLs (1.4", 2.7", 3.5", 4.1"
 24. Weather on the 3.5" portrait: the 3.5" panel held portrait draws upright with the blueprint's default rotation and reads from where it hangs, the hero at its fitted size and the forecast table at the 3.5"'s pixel pitch.
 25. The drawing step's `tone_compression: 0`: with integration 3.2.0 and the image library it installs since December 2026, a draw reaches the panel again, and the colours on each panel kind are as before.
 26. The 2× cuts on the 4.26": Next appointment, Calendar and Weather read from where the panel stands as the 4.1" does, and the doubled glyphs' steps don't disturb.
+27. Medication under integration 4.0 (*Blueprint mechanics*, *Button feedback (LED flash)*): a press reaches Home Assistant as `press_start`/`press_end` (seen in the button entities' state on 2026-12-07), redraws both panels and flashes the pressed button's device.
 
 ## Open items
 

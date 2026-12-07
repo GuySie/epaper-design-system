@@ -131,11 +131,12 @@ inputs:
     - 0
     selector:
       color_rgb: {}
-# a button page redraws on a press only for its two halves (design system: Blueprint mechanics, Button feedback (LED flash))
+# a button page redraws on a press only for its two halves, before and from integration 4.0 (design system: Blueprint
+# mechanics, Button feedback (LED flash))
 button_press:
   condition: template
-  value_template: '{{ trigger.id != ''press'' or trigger.to_state.attributes.get(''event_type'') in [''button_down'', ''button_up'']
-    }}'
+  value_template: '{{ trigger.id != ''press'' or trigger.to_state.attributes.get(''event_type'') in [''button_down'', ''button_up'',
+    ''press_start'', ''press_end''] }}'
 # a button page's own triggers: only the press flashes (its template triggers also carry the entity that changed)
 button_flash_press:
   condition: template
