@@ -12,7 +12,7 @@ blueprint:
 
     ## Needs
 
-    - [OpenDisplay integration](https://github.com/OpenDisplay/Home_Assistant_Integration) (v3.0.0-beta.8 or later): installed and configured
+    - [OpenDisplay integration](https://github.com/OpenDisplay/Home_Assistant_Integration) (v3.0.0 or later): installed and configured
     - [a calendar integration](https://www.home-assistant.io/integrations/#calendar): one or more calendars
     - [a weather integration](https://www.home-assistant.io/integrations/#weather): any, e.g. Met.no
     - The design-system templates: copy the four `ep_*.jinja` files from the repository's `custom_templates` folder into `config/custom_templates/`, then run `homeassistant.reload_custom_templates` (or restart Home Assistant). Update them together with the blueprints.
@@ -599,6 +599,7 @@ action:
     background: white
     dither: none
     tone_compression: 0
+    measured_palette: false
     rotate: !input 'rotate'
     payload: |-
       {%- from 'ep_design.jinja' import ep_draw -%} {{- (ep_draw | as_function)('weather_calendar_75p', 'main' if forecast_entity != 'unavailable' else 'error',

@@ -12,7 +12,7 @@ blueprint:
 
     ## Needs
 
-    - [OpenDisplay integration](https://github.com/OpenDisplay/Home_Assistant_Integration) (v3.0.0-beta.8 or later): installed and configured
+    - [OpenDisplay integration](https://github.com/OpenDisplay/Home_Assistant_Integration) (v3.0.0 or later): installed and configured
     - [Sun integration](https://www.home-assistant.io/integrations/sun): for day and night weather icons
     - The design-system templates: copy the four `ep_*.jinja` files from the repository's `custom_templates` folder into `config/custom_templates/`, then run `homeassistant.reload_custom_templates` (or restart Home Assistant). Update them together with the blueprints.
     - The design-system fonts in `/config/www/fonts/` (or another drawcustom font folder): `TRMNL12-Regular.ttf`, `TRMNL12-Bold.ttf`, `TRMNL16-Regular.ttf`, `TRMNL16-Bold.ttf`, `TRMNL21-Regular.ttf` and `TRMNL21-Bold.ttf` from the TRMNL font bundle (SIL OFL 1.1), and `SpaceGrotesk-Bold.ttf` (the static Bold file of Space Grotesk, SIL OFL 1.1).
@@ -270,6 +270,7 @@ action:
         background: white
         dither: none
         tone_compression: 0
+        measured_palette: false
         rotate: !input 'rotate'
         payload: '{%- from ''ep_design.jinja'' import ep_draw -%} {{- (ep_draw | as_function)(''sun_moon_35'', ''main'', {''ds_set'':
           ds_set, ''ds_devs'': ds_devs, ''font_dir'': font_dir, ''ds_txt'': ds_txt, ''header_title_display'': header_title_display,
@@ -285,6 +286,7 @@ action:
       background: white
       dither: none
       tone_compression: 0
+      measured_palette: false
       rotate: !input 'rotate'
       payload: '{%- from ''ep_design.jinja'' import ep_draw -%} {{- (ep_draw | as_function)(''sun_moon_35'', ''error'', {''ds_set'':
         ds_set, ''ds_devs'': ds_devs, ''font_dir'': font_dir, ''header_title_display'': header_title_display, ''language_map'':
